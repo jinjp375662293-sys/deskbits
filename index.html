@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeskBits · 离线小工具</title>
-<meta name="description" content="可以单独下载的浏览器工具集。把截图拼成长图，给 SRT 字幕校时，或核对两份名单的差异和重复项。文件在本机处理，断网也能用。">
+<meta name="description" content="可以单独下载的浏览器工具集。找出多人共同空档，把截图拼成长图，给 SRT 字幕校时，或核对两份名单。数据在本机处理，断网也能用。">
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#133831;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
@@ -21,6 +21,12 @@ section+section{margin-top:24px}
 .meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .meta a{color:inherit;font-size:14px;text-decoration:none}
 .meta a:hover{text-decoration:underline}
+.common{background:#0b3938;color:#fffaf0}
+.common .code{color:#ffda65}
+.common p,.common figcaption{color:#d3f1e8}
+.common .start{background:#ffda65;color:#0b3938}
+.common .start:hover{background:#ffe9a5;color:#0b3938}
+.common .figure{flex-basis:42%}
 .longshot{background:#123557}
 .longshot .code{color:#ffc381}
 .longshot p,.longshot figcaption{color:#dbeaf7}
@@ -35,12 +41,55 @@ section+section{margin-top:24px}
 .sync .figure{flex-basis:42%}
 @media(max-width:800px){section{display:block}.figure{width:min(100%,335px);margin:26px auto 0}nav{height:72px}.row{gap:14px 20px}.row a{font-size:14px}header p{font-size:16px}.figure figcaption{font-size:13px}}
 @media(max-width:420px){section{padding:24px 20px}.row{gap:12px}.start{padding:10px 14px}.meta{gap:14px}}
+@media(max-width:360px){.common .row{gap:9px}.common .start{padding:10px 8px}}
 </style>
 </head>
 <body>
 <main>
 <nav aria-label="项目"><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#16382f"/><rect x="6" y="7" width="13" height="13" rx="4" fill="#c6f18b"/><rect x="13" y="12" width="13" height="13" rx="4" fill="#ffca90"/><path d="M13 16q0-4 4-4h2v4q0 4-4 4h-2Z" fill="white"/></svg>DeskBits</div><a href="https://github.com/jinjp375662293-sys/deskbits">GitHub ↗</a></nav>
 <header><h1>离线小工具</h1><p>每件工具只有一个网页文件，保存下来，断网也能用。</p></header>
+<section class="common" aria-labelledby="common-time">
+<div>
+<div class="meta"><span class="code">NO. 004</span><a href="https://github.com/jinjp375662293-sys/deskbits/tree/main/tools/004-common-time" aria-label="查看第 004 期找共同空档的源码和测试">源码和测试 ↗</a></div>
+<h2 id="common-time">找共同空档</h2>
+<p>三个人要聊 45 分钟，最晚几点能开始？把同一天、同一时区的空闲时间按人分行粘贴，填好时长。复制候选时间或下载 PNG，分享时不带姓名。</p>
+<div class="row"><a class="start" href="tools/004-common-time/">打开工具 →</a><a href="tools/004-common-time/#sample">试用示例</a><a href="tools/004-common-time/index.html" download="DeskBits-004.html">离线下载 ↓</a></div>
+</div>
+<figure class="figure">
+<svg viewBox="0 0 372 232" role="img" aria-label="下午时段。小林 14 点至 16 点有空，阿禾 14 点半至 16 点半，小夏 15 点至 17 点。三人共同空闲时间为 15 点至 16 点。">
+<rect width="372" height="218" rx="20" fill="#fffaf0"/>
+<g stroke="#0b3938" stroke-width="2.5" stroke-linecap="round" fill="none">
+<circle cx="36" cy="28" r="11"/><path d="M36 21v7l5 3"/>
+</g>
+<g fill="#0b3938" font-size="18" font-weight="700" text-anchor="middle">
+<g font-family="Consolas,monospace">
+<text x="78" y="34">14:00</text><text x="166" y="34">15:00</text>
+<text x="254" y="34">16:00</text><text x="342" y="34">17:00</text>
+</g>
+<text x="36" y="78">小林</text><text x="36" y="119">阿禾</text><text x="36" y="160">小夏</text>
+</g>
+<g stroke="#d3dfd8" stroke-width="1.5">
+<path d="M78 45v126m264-126v126"/>
+<path d="M122 45v126m88-126v126m88-126v126" stroke-dasharray="3 4"/>
+</g>
+<rect x="166" y="45" width="88" height="138" fill="#ffda65" opacity=".32"/>
+<g fill="#68dfbf">
+<rect x="78" y="59" width="176" height="25" rx="8"/>
+<rect x="122" y="100" width="176" height="25" rx="8"/>
+<rect x="166" y="141" width="176" height="25" rx="8"/>
+</g>
+<g fill="#ffda65">
+<path d="M166 59h80q8 0 8 8v9q0 8-8 8h-80Z"/>
+<rect x="166" y="100" width="88" height="25"/>
+<path d="M174 141h80v25h-80q-8 0-8-8v-9q0-8 8-8Z"/>
+<rect x="138" y="178" width="144" height="32" rx="16"/>
+</g>
+<path d="M166 45v133m88-133v133" fill="none" stroke="#775609" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="210" y="200" fill="#0b3938" font-size="17" font-weight="700" text-anchor="middle">共同 60 分钟</text>
+</svg>
+<figcaption>聊 45 分钟，可在 15:00–15:15 开始</figcaption>
+</figure>
+</section>
 <section class="longshot" aria-labelledby="longshot">
 <div>
 <div class="meta"><span class="code">NO. 003</span><a href="https://github.com/jinjp375662293-sys/deskbits/tree/main/tools/003-longshot" aria-label="查看第 003 期截图拼长图的源码和测试">源码和测试 ↗</a></div>

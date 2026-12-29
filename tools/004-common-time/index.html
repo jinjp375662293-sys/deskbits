@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>找共同空档 · DeskBits 004</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0b3938;--muted:#4c6b68;--paper:#f6f6ed;--line:#d9e4d8;--mint:#68dfbf;--sun:#ffda65;--green:#087057}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1232px,94%);margin:auto;padding:26px 0 40px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,3.8vw,52px);letter-spacing:-.045em;line-height:1.25}
+h2{font-size:20px;line-height:1.4}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:#e8f4ed;padding:9px 16px;font-weight:650;border-radius:12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover{filter:brightness(.93)}
+:focus-visible{outline:3px solid #e59421;outline-offset:2px}
+[hidden]{display:none!important}
+.row,.brand,.controls,header,.caps,.foot,.share,.plan{display:flex;align-items:center;gap:10px}
+.row,header,.foot,.plan{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:24px;align-items:end}
+.brand{font:800 14px system-ui;letter-spacing:.08em;margin-bottom:9px}
+.brand svg{width:36px}
+.sub{color:var(--muted);font-size:16px;line-height:1.65}
+.privacy{background:#e2eee4;border-radius:30px;padding:7px 15px;font-size:14px;font-weight:620}
+.grid{display:grid;grid-template-columns:minmax(400px,.84fr) minmax(0,1.26fr);gap:22px;align-items:start}
+.box{border:1px solid var(--line);padding:25px;background:#fff;border-radius:24px;min-width:0;box-shadow:0 6px 20px #082c2210}
+#demo{background:var(--sun);font-size:15px}
+#clear,#restore{font-size:14px;color:var(--muted);padding:3px 4px;background:none}
+#restore{text-decoration:underline;color:var(--green)}
+#edit .sub{font-size:14px;margin:10px 0}
+textarea{border:1px solid #b7cebf;border-radius:13px;background:#fafbf6;resize:vertical;width:100%;display:block;padding:14px;line-height:2;min-height:142px;font-family:Consolas,"Microsoft YaHei",monospace;tab-size:2}
+textarea::placeholder{color:#70847d}
+.foot{font-size:14px;color:var(--muted);margin-top:6px}
+#presets{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.controls{margin:14px 0 10px;gap:7px}
+.controls button{flex:1;padding:9px 2px;min-width:40px;font-size:17px}
+.controls button[aria-pressed=true]{background:var(--ink);color:white}
+.custom{border:1px solid #bdd0c6;border-radius:12px;display:flex;align-items:center;gap:4px;padding:5px 10px;font-size:14px}
+#duration{width:67px;min-width:0;font-size:18px;font-weight:750;border:none;padding:2px 0;background:none}
+details{font-size:14px;color:var(--muted);margin-top:16px}
+summary{font-weight:650;cursor:pointer;color:var(--green)}
+details p{padding:6px 0}
+#error{background:#fff0db;color:#88351a;border-radius:12px;padding:12px 15px;line-height:1.65;margin-top:16px;font-size:15px}
+#error:empty,#notice:empty{display:none}
+#right{min-width:0;display:grid;gap:18px}
+#chart{background:var(--ink);color:#fffced;padding:24px 26px;border-radius:24px;position:relative;overflow:hidden}
+#chart h2{font-size:20px}
+#count{color:var(--mint);font-size:14px}
+#tracks{margin:16px 2px 20px}
+.track{display:grid;grid-template-columns:60px 1fr;align-items:center;gap:13px;font-size:15px;position:relative;margin:12px 0}
+.track>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;color:#c5e4da;line-height:1;font-size:13px;font-weight:550}
+.axis span{width:0;display:flex;justify-content:center}
+.axis span:first-child{justify-content:flex-start}
+.axis span:last-child{justify-content:flex-end}
+.rail{position:relative;height:22px;border-radius:7px;background:linear-gradient(90deg,#ffffff36 1px,transparent 1px) 0 0/25% 100%,#25504e}
+.band{position:absolute;height:100%;border-radius:6px;background:var(--mint);min-width:1px}
+.total{font-weight:700;color:var(--sun)}
+.total .band{background:var(--sun)}
+.total .short{background:repeating-linear-gradient(125deg,#78918a 0 4px,#3c6964 4px 8px)}
+.caps{font-size:13px;color:#dfefe6;gap:18px;flex-wrap:wrap}
+.caps i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--mint)}
+.caps .ok{background:var(--sun)}
+.caps .skip{background:repeating-linear-gradient(125deg,#95afa6 0 3px,#385f59 3px 6px)}
+#illustration{display:grid;place-items:center;padding:26px 0 16px;gap:16px;text-align:center}
+#illustration svg{width:min(83%,360px)}
+#illustration p{color:#d9efe3;font-size:15px}
+#results{display:grid;gap:12px;margin-top:14px}
+#nSlots{color:var(--green);font-weight:650;font-size:15px}
+.slot{background:#f2f8ee;border-radius:16px;padding:15px 18px}
+.slot strong{font:750 clamp(22px,2.1vw,30px) system-ui;letter-spacing:-.025em}
+.latest{background:#ffebaa;padding:3px 10px;border-radius:8px;font-size:15px;font-weight:680}
+.plan{margin-top:13px;font-size:15px;color:var(--muted);gap:2px}
+.proposal{font-size:17px;color:var(--green);font-weight:750}
+input[type=range]{display:block;width:100%;accent-color:#10795b;cursor:pointer;margin:5px 0 0;height:25px}
+#why{font-size:14px;color:var(--muted);margin-top:10px}
+#why:empty{display:none}
+.share{margin:19px 0 9px}
+.share button{min-width:0;flex:1;padding:12px 3px;background:#d9f6e9}
+.share #download{background:var(--ink);color:#fff}
+#safe,#notice{font-size:14px;color:var(--muted)}
+#notice{font-weight:650;color:var(--green);margin-top:10px}
+#manual{margin:8px 0;font-size:14px}
+@media(max-width:940px){main{max-width:715px}.grid{grid-template-columns:100%}.box,#chart{padding:21px}#edit textarea{min-height:135px}}
+@media(max-width:540px){
+ main{width:94%;padding-top:17px}
+ header{margin-bottom:17px}.privacy{font-size:12px;padding:5px 10px}.sub{font-size:14px}
+ .box,#chart{padding:16px;border-radius:18px}#right,.grid{gap:14px}h2,#chart h2{font-size:18px}
+ #demo{padding:8px 11px;font-size:14px}#presets{margin-top:14px;padding-top:14px}
+ .controls{gap:5px;flex-wrap:wrap}.controls button{min-width:36px;font-size:16px}
+ textarea{font-size:16px;padding:9px;line-height:1.75}
+ .custom{padding:5px 6px}#duration{width:54px;font-size:16px}
+ .track{grid-template-columns:40px 1fr;gap:8px;font-size:13px}.axis{font-size:11px}
+ .rail{height:19px}.caps{font-size:12px;gap:6px 12px}.slot{padding:13px}
+ .share button{font-size:14px}.latest{font-size:14px}.proposal{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div>
+  <div class="brand"><svg viewBox="0 0 40 26" aria-hidden="true"><rect width="28" height="7" rx="3" fill="#0b3938"/><rect x="12" y="9" width="28" height="7" rx="3" fill="#129578"/><rect x="12" y="18" width="16" height="7" rx="3" fill="#f0b82f"/></svg>DESKBITS &nbsp;/&nbsp; 004</div>
+  <h1>找共同空档</h1>
+  <p class="sub">粘贴每个人有空的时间，看看几点能约齐。</p>
+ </div>
+ <span class="privacy">只在本机计算</span>
+</header>
+<div class="grid">
+<section class="box" id="edit">
+  <div class="row"><h2><label for="people">谁什么时候有空？</label></h2><button id="demo">试用示例</button></div>
+  <p class="sub" id="hint">每人一行，称呼和各段时间用空格隔开。</p>
+  <textarea id="people" rows="5" spellcheck="false" autocomplete="off" autocapitalize="none" aria-describedby="hint error" placeholder="小林 09:00-10:30 14:00-16:00&#10;阿禾 09:30-11:00 14:30-16:30&#10;小夏 10:00-11:30 15:00-17:00"></textarea>
+  <div class="foot"><span>同一天 · 同一时区</span><div><button id="restore" hidden>撤销替换</button> <button id="clear">清空</button></div></div>
+  <div id="presets">
+    <h2><label for="duration">要约多少分钟？</label></h2>
+    <div class="controls">
+      <button data-min="15">15</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button>
+      <span class="custom"><input type="number" id="duration" value="30" step="1" min="1" max="1440" inputmode="numeric" required>分钟</span>
+    </div>
+    <p class="sub">选常用时长，或在数字框里自定义。</p>
+  </div>
+  <div id="error" role="alert"></div>
+  <details>
+    <summary>输入格式和计算规则</summary>
+    <p>2 至 24 人，每人最多 12 段。称呼不含空格，重名请加后缀。同一人相连或重叠的时段会合并。</p>
+    <p>用 24 小时制。24:00 只可作结束时间，跨午夜请分两天计算。两人仅在交接的时刻碰上，算作没有共同空档。</p>
+    <p>例子中的 15:00–16:00 可约 45 分钟。最晚 15:15 开始，刚好在 16:00 结束。</p>
+  </details>
+</section>
+<div id="right">
+  <section id="chart" aria-label="空闲时间对照">
+    <div class="row"><h2>空闲时间对照</h2><span id="count"></span></div>
+    <div id="illustration">
+      <svg viewBox="0 0 340 130" aria-hidden="true">
+        <g fill="#285452"><rect y="7" width="340" height="24" rx="8"/><rect y="53" width="340" height="24" rx="8"/><rect y="99" width="340" height="24" rx="8"/></g>
+        <g fill="#68dfbf"><rect x="21" y="7" width="189" height="24" rx="8"/><rect x="125" y="53" width="198" height="24" rx="8"/><rect x="62" y="99" width="198" height="24" rx="8"/></g>
+        <path fill="#ffda65" d="M125 7h85v24h-85zM125 53h85v24h-85zM125 99h85v24h-85z"/>
+        <path stroke="#ffda65" stroke-width="2" stroke-dasharray="5 4" d="M125 1v128m85-128v128"/>
+      </svg>
+      <p id="empty">先填两个人的时间，或点「试用示例」。</p>
+    </div>
+    <div id="tracks" hidden></div>
+    <div id="legend" class="caps" hidden><span><i></i>个人空闲</span><span><i class="ok"></i>全员可约</span><span><i class="skip"></i>时长不够</span></div>
+  </section>
+  <section class="box" id="output">
+    <div class="row"><h2>可约时间</h2><span id="nSlots" aria-live="polite"></span></div>
+    <div id="results"></div>
+    <p id="why"></p>
+    <div class="share"><button id="copy" disabled>复制候选时间</button><button id="download" disabled>下载时间卡 PNG ↓</button></div>
+    <p id="safe">分享时会隐去姓名和个人日程。</p>
+    <p id="notice" role="status"></p>
+    <textarea id="manual" readonly hidden aria-label="手动复制时间文案"></textarea>
+    <canvas id="card" width="1200" hidden></canvas>
+  </section>
+</div>
+</div>
+</main>
+<script id="engine">
+'use strict';
+const sample=[
+  '小林 09:00-10:30 14:00-16:00',
+  '阿禾 09:30-11:00 14:30-16:30',
+  '小夏 10:00-11:30 15:00-17:00'
+].join('\n');
+const clock=m=>[Math.floor(m/60),m%60].map(x=>String(x).padStart(2,'0')).join(':');
+const rangeText=([a,b])=>clock(a)+'–'+clock(b);
+
+function parsePeople(text) {
+  const people=[], names=new Set();
+  if (text.length>20000) throw Error('内容太长，请仅粘贴名字和空闲时段。');
+  text.split(/\r\n?|\n/).forEach((line,index)=>{
+    if (!line.trim()) return;
+    function fail(reason) { throw Error('第 '+(index+1)+' 行，'+reason); }
+    const lineText=line.trim().replace(/：/g,':').replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296));
+    const entry=/^([^\s:,，、;；]+)(?:\s*[:,，]\s*|\s+)(.+)$/.exec(lineText);
+    if (!entry || /^\d+$/.test(entry[1]) && /^\d{2}\s*[-~]/.test(entry[2]))
+      fail('先写称呼，空一格再写时段，如 小林 09:00-11:00。');
+    const [,name,times]=entry;
+    if (name.length>24) fail('请把称呼缩短到 24 个字符内。');
+    if (names.has(name)) fail('称呼重复。请把同一人的空档放在一行，重名请加后缀。');
+    if (people.length>=24) fail('一次最多计算 24 人。');
+    names.add(name);
+    const tokens=times.trim().replace(/\s*[-–—~～至－]\s*/g,'-').split(/[\s,，、;；]+/);
+    if (tokens.length>12) fail('每人最多 12 段，请先合并部分时段。');
+    const ranges=tokens.map(token=>{
+      const found=/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(token);
+      if (!found) fail('每段请按 09:00-11:30 填写，多段之间留空格。');
+      const [h,m,j,n]=found.slice(1).map(Number);
+      if (h>23 || j>24 || j===24 && n!==0 || m>59 || n>59)
+        fail('请检查小时和分钟，24:00 只能作为结束时间。');
+      const a=h*60+m,b=j*60+n;
+      if (b<=a) fail('结束要晚于开始。跨午夜时请按天分开计算。');
+      return [a,b];
+    });
+    // Merge overlapping or touching ranges belonging to the same person.
+    const merged=[];
+    for (const [a,b] of ranges.sort((a,b)=>a[0]-b[0])) {
+      const last=merged.at(-1);
+      if (last && last[1]>=a) last[1]=Math.max(last[1],b);
+      else merged.push([a,b]);
+    }
+    people.push({name,ranges:merged});
+  });
+  return people;
+}
+
+// Intersect two sorted lists of disjoint half-open intervals in linear time.
+function intersect(left,right) {
+  let i=0,j=0;
+  const common=[];
+  while (i<left.length && j<right.length) {
+    const [a,b]=left[i], [c,d]=right[j];
+    if (Math.max(a,c)<Math.min(b,d)) common.push([Math.max(a,c),Math.min(b,d)]);
+    if (b<=d) i++;
+    if (d<=b) j++;
+  }
+  return common;
+}
+function solve(text,minutes) {
+  if (!Number.isInteger(minutes) || minutes<1 || minutes>1440)
+    throw Error('时长请填写 1 到 1440 之间的整数分钟。');
+  const people=parsePeople(text);
+  const common=people.length<2 ? [] : people.map(p=>p.ranges).reduce(intersect);
+  const slots=common.filter(([a,b])=>b-a>=minutes)
+    .map(([a,b])=>({a,b,latest:b-minutes,start:a}));
+  return {people,common,minutes,slots};
+}
+
+// Keep only the shared windows and proposals in the text and PNG.
+function proposals({slots,minutes}) {
+  return slots.map(({a,b,start,latest})=>({
+    window:rangeText([a,b]), proposal:rangeText([start,start+minutes]), latest:clock(latest)
+  }));
+}
+function shareText(data) {
+  return ['大家都有空的时间（约 '+data.minutes+' 分钟）',
+    ...proposals(data).map((s,i)=>(i+1)+'. '+s.window+'，最晚 '+s.latest+' 开始，建议 '+s.proposal)
+  ].join('\n');
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const field=$('people'),duration=$('duration'),presets=document.querySelectorAll('button[data-min]');
+let data=null,backup=null,revision=0;
+
+function element(parent,tag,cls,text) {
+  const node=document.createElement(tag);
+  if (cls) node.className=cls;
+  if (text!==undefined) node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function chart({people,common,minutes}) {
+  const all=people.flatMap(p=>p.ranges);
+  const min=60*Math.floor(Math.min(...all.map(r=>r[0]))/60);
+  const max=60*Math.ceil(Math.max(...all.map(r=>r[1]))/60);
+  const percent=n=>(100*n/(max-min))+'%';
+  const axis=element($('tracks'),'div','track');
+  element(axis,'span');
+  const labels=element(axis,'div','axis');
+  for (let i=0;i<=4;i++) element(labels,'span','',clock(min+i*(max-min)/4));
+  function row(name,ranges,group=false) {
+    const line=element($('tracks'),'div',group?'track total':'track');
+    element(line,'span','',name).title=name;
+    const rail=element(line,'div','rail');
+    rail.setAttribute('aria-label',ranges.map(rangeText).join('、') || '无重合');
+    for (const [a,b] of ranges) {
+      const short=group && b-a<minutes;
+      const band=element(rail,'div',short?'band short':'band');
+      band.style.left=percent(a-min);
+      band.style.width=percent(b-a);
+      band.title=rangeText([a,b])+' · '+(b-a)+' 分钟';
+    }
+  }
+  people.forEach(p=>row(p.name,p.ranges));
+  row('全员',common,true);
+  $('count').textContent=people.length+' 人 · 共同空档 '+common.length+' 段';
+  $('tracks').hidden=$('legend').hidden=false;
+  $('illustration').hidden=true;
+}
+function clearFeedback() {
+  revision++;
+  $('notice').textContent='';
+  $('manual').hidden=true;
+  $('manual').value='';
+}
+function option(s,index) {
+  const slot=element($('results'),'section','slot');
+  const head=element(slot,'div','row');
+  element(head,'strong','',rangeText([s.a,s.b]));
+  element(head,'span','latest','最晚 '+clock(s.latest)+' 开始');
+  const plan=element(slot,'div','plan');
+  element(plan,'span','',s.latest===s.a?'刚好够用':'滑动选择开始时间');
+  const proposal=element(plan,'span','proposal');
+  const update=()=>{proposal.textContent='试排 '+rangeText([s.start,s.start+data.minutes])};
+  update();
+  if (s.a<s.latest) {
+    const slider=element(slot,'input');
+    slider.type='range';
+    slider.min=s.a;
+    slider.max=s.latest;
+    slider.step=1;
+    slider.value=s.a;
+    slider.setAttribute('aria-label','时段 '+(index+1)+' 的开始时间');
+    slider.setAttribute('aria-valuetext',clock(s.a));
+    slider.oninput=()=>{
+      s.start=slider.valueAsNumber;
+      slider.setAttribute('aria-valuetext',clock(s.start));
+      clearFeedback();
+      update();
+    };
+  }
+}
+function render() {
+  clearFeedback();
+  data=null;
+  $('results').replaceChildren();
+  $('tracks').replaceChildren();
+  $('count').textContent=$('why').textContent=$('nSlots').textContent=$('error').textContent='';
+  $('tracks').hidden=$('legend').hidden=true;
+  $('illustration').hidden=false;
+  $('copy').disabled=$('download').disabled=true;
+  $('clear').disabled=!field.value;
+  $('card').height=1;
+  for (const button of presets) button.setAttribute('aria-pressed',String(Number(button.dataset.min)===duration.valueAsNumber));
+  try {
+    data=solve(field.value,duration.valueAsNumber);
+  } catch(e) {
+    $('error').textContent=e.message;
+    $('empty').textContent='修正输入后，时间图会自动更新。';
+    $('why').textContent='已保留输入，修正后再分享。';
+    return;
+  }
+  const {people,common,slots,minutes}=data;
+  if (people.length<2) {
+    $('empty').textContent=people.length?'再添一行，写下第二个人的空闲时间。':'先填两个人的时间，或点「试用示例」。';
+    $('why').textContent='这里将显示能约满 '+minutes+' 分钟的空档和最晚开始时间。';
+    return;
+  }
+  chart(data);
+  $('nSlots').textContent=minutes+' 分钟 · '+slots.length+' 段可选';
+  if (!common.length) {
+    $('why').textContent='大家的时间没有重合。确认每行填的都是空闲时间，或换一天再试。';
+    return;
+  }
+  if (!slots.length) {
+    const longest=Math.max(...common.map(([a,b])=>b-a));
+    $('why').textContent='最长共同空档只有 '+longest+' 分钟。请缩短时长或换一天。';
+    return;
+  }
+  slots.forEach(option);
+  const short=common.filter(([a,b])=>b-a<minutes);
+  if (short.length===1) {
+    const [a,b]=short[0];
+    $('why').textContent=rangeText([a,b])+' 只有 '+(b-a)+' 分钟，还差 '+(minutes-b+a)+' 分钟。';
+  } else if (short.length) {
+    $('why').textContent='另有 '+short.length+' 段共同空档不足 '+minutes+' 分钟。';
+  }
+  $('copy').disabled=false;
+  $('download').disabled=slots.length>36;
+  if (slots.length>36) $('why').textContent+=' 可选段超过 36 段，请复制文字分享。';
+}
+function replaceWith(text,mins) {
+  backup=field.value ? [field.value,duration.value] : null;
+  $('restore').hidden=!backup;
+  $('restore').textContent=text?'撤销替换':'撤销清空';
+  field.value=text;
+  duration.value=mins;
+  render();
+}
+$('demo').onclick=()=>replaceWith(sample,30);
+$('clear').onclick=()=>{replaceWith('',30);field.focus()};
+$('restore').onclick=()=>{
+  [field.value,duration.value]=backup;
+  backup=null;
+  $('restore').hidden=true;
+  render();
+};
+field.oninput=duration.oninput=render;
+for (const button of presets) button.onclick=()=>{
+  if (duration.value!==button.dataset.min) {duration.value=button.dataset.min;render()}
+};
+
+$('copy').onclick=async()=>{
+  const text=shareText(data);
+  const rev=revision;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (rev===revision) $('notice').textContent='已复制。发给大家前记得补上日期和时区。';
+  } catch {
+    if (rev!==revision) return;
+    $('notice').textContent='请手动复制下方文字。';
+    $('manual').value=text;
+    $('manual').hidden=false;
+    $('manual').select();
+  }
+};
+
+function makeCard(minutes,items) {
+  const card=$('card'),ink='#0b3938',mint='#68dfbf',sun='#ffda65',white='#fffdf0';
+  card.height=280+items.length*210;
+  const g=card.getContext('2d');
+  if (!g || g.isContextLost?.()) throw Error();
+  function rect(x,y,w,h,c,r) {
+    g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();
+  }
+  function label(str,x,y,size,c=ink,align='left') {
+    g.font='bold '+size+'px system-ui,"Microsoft YaHei",sans-serif';
+    g.fillStyle=c;g.textAlign=align;g.textBaseline='middle';
+    g.fillText(str,x,y);
+  }
+  rect(0,0,1200,card.height,ink,0);
+  label('大家都有空的时间',66,100,68,white);
+  rect(824,54,310,92,sun,45);
+  label('约 '+minutes+' 分钟',979,99,42,ink,'center');
+  items.forEach((s,i)=>{
+    const y=188+i*210;
+    rect(60,y,1080,191,white,29);
+    rect(93,y+34,76,76,mint,38);
+    label(String(i+1),131,y+71,38,ink,'center');
+    label(s.window,205,y+68,61);
+    label('最晚 '+s.latest+' 开始',1098,y+69,42,ink,'right');
+    label('建议时段    '+s.proposal,205,y+141,39,'#087057');
+  });
+  label('DESKBITS    /    004',68,card.height-58,29,mint);
+  label('请一起确认日期和时区',1132,card.height-58,30,white,'right');
+  return card;
+}
+$('download').onclick=async()=>{
+  const rev=revision;
+  try {
+    const card=makeCard(data.minutes,proposals(data));
+    const blob=await new Promise(resolve=>card.toBlob(resolve,'image/png'));
+    if (!blob) throw Error();
+    if (revision!==rev) return;
+    const link=document.createElement('a');
+    const url=URL.createObjectURL(blob);
+    link.href=url;link.download='common-time-'+data.minutes+'min.png';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    $('notice').textContent='时间卡已生成。分享时记得补上日期和时区。';
+  } catch {
+    if (revision===rev) $('notice').textContent='图片生成失败，试试复制候选时间。';
+  }
+};
+if (location.hash==='#sample') field.value=sample;
+render();
+</script>
+</body>
+</html>
