@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeskBits · 离线小工具</title>
-<meta name="description" content="可以单独下载的浏览器工具集。制作拼豆图纸，找出多人共同空档，把截图拼成长图，给 SRT 字幕校时，或核对两份名单。数据在本机处理，断网也能用。">
+<meta name="description" content="可以单独下载的浏览器工具集。给照片局部调光，制作拼豆图纸，找出多人共同空档，把截图拼成长图，给 SRT 字幕校时，或核对两份名单。数据在本机处理，断网也能用。">
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#133831;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
@@ -21,6 +21,12 @@ section+section{margin-top:24px}
 .meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .meta a{color:inherit;font-size:14px;text-decoration:none}
 .meta a:hover{text-decoration:underline}
+.daybay{background:#1e2327;color:#fffaf0}
+.daybay .code{color:#d1f88d}
+.daybay p,.daybay figcaption{color:#dbe2e6}
+.daybay .start{background:#d1f88d;color:#1e2327}
+.daybay .start:hover{background:#e3ffb2;color:#1e2327}
+.daybay .figure{flex-basis:43%}
 .bead{background:#292647;color:#fff4d6}
 .bead .code{color:#ff9a40}
 .bead p,.bead figcaption{color:#e7e2fd}
@@ -47,13 +53,62 @@ section+section{margin-top:24px}
 .sync .figure{flex-basis:42%}
 @media(max-width:800px){section{display:block}.figure{width:min(100%,335px);margin:26px auto 0}nav{height:72px}.row{gap:14px 20px}.row a{font-size:14px}header p{font-size:16px}.figure figcaption{font-size:13px}}
 @media(max-width:420px){section{padding:24px 20px}.row{gap:12px}.start{padding:10px 14px}.meta{gap:14px}}
-@media(max-width:360px){.common .row,.bead .row{gap:9px}.common .start,.bead .start{padding:10px 8px}}
+@media(max-width:360px){.common .row,.bead .row,.daybay .row{gap:9px}.common .start,.bead .start,.daybay .start{padding:10px 8px}}
 </style>
 </head>
 <body>
 <main>
 <nav aria-label="项目"><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#16382f"/><rect x="6" y="7" width="13" height="13" rx="4" fill="#c6f18b"/><rect x="13" y="12" width="13" height="13" rx="4" fill="#ffca90"/><path d="M13 16q0-4 4-4h2v4q0 4-4 4h-2Z" fill="white"/></svg>DeskBits</div><a href="https://github.com/jinjp375662293-sys/deskbits">GitHub ↗</a></nav>
 <header><h1>离线小工具</h1><p>每件工具只有一个网页文件，保存下来，断网也能用。</p></header>
+<section class="daybay" aria-labelledby="daybay">
+<div>
+<div class="meta"><span class="code">NO. 006</span><a href="https://github.com/jinjp375662293-sys/deskbits/tree/main/tools/006-daybay" aria-label="查看第 006 期晴屿修图的源码和测试">源码和测试 ↗</a></div>
+<h2 id="daybay">晴屿修图</h2>
+<p>天空偏亮，岸边的礁石却藏在阴影里？用渐变压暗天空，再用圆形提亮礁石。拖动分割线对比前后，裁出竖图另存，还能把调色配方用在下一张照片上。</p>
+<div class="row"><a class="start" href="tools/006-daybay/">打开工具 →</a><a href="tools/006-daybay/#sample">试用示例</a><a href="tools/006-daybay/index.html" download="DeskBits-006.html">离线下载 ↓</a></div>
+</div>
+<figure class="figure">
+<svg viewBox="0 0 372 248" role="img" aria-label="海岬灯塔调光示意。左侧是原色，右侧压暗天空并提亮岸边的礁石。">
+<defs>
+<clipPath id="daybay-frame"><rect width="372" height="238" rx="20"/></clipPath>
+<linearGradient id="daybay-sky" x2="0" y2="1"><stop stop-color="#477697"/><stop offset=".62" stop-color="#ed9379"/><stop offset="1" stop-color="#ffda9d"/></linearGradient>
+<linearGradient id="daybay-sea" x2="0" y2="1"><stop stop-color="#578da0"/><stop offset="1" stop-color="#10445d"/></linearGradient>
+</defs>
+<g clip-path="url(#daybay-frame)">
+<rect width="372" height="122" fill="url(#daybay-sky)"/>
+<circle cx="66" cy="106" r="25" fill="#fffbd5"/>
+<path d="M-6 68q40-22 80-3t67 6l42 8H-6ZM118 48q29-12 46-5 21-26 57-4l33 9ZM208 87q63-28 125-13l54-12v25Z" fill="#ffccaf" opacity=".66"/>
+<path d="M-2 116 60 121 113 108 135 110 171 98 217 108 242 115 371 94v28H-2Z" fill="#827890"/>
+<rect width="186" height="120" fill="#fff7dd" opacity=".46"/>
+<path d="M0 120h372v118H0Z" fill="url(#daybay-sea)"/>
+<g fill="none" stroke-linecap="round" stroke-width="3">
+<path d="M37 125h63m-74 7h49m-24 7h35m-54 8h22m9 0h8m-19 12h20" stroke="#ffdb97"/>
+<path d="M120 131h34m8 0h6m-66 19h28m-120 25h18m24 10h35m-87 22h36" stroke="#a2d8d4"/>
+</g>
+<path d="M260 128 269 64h22l9 64Z" fill="#ffefd0"/>
+<path d="M282 64h9l9 64h-13Z" fill="#d59073"/>
+<path d="M266 85h28l2 14h-32Z" fill="#bc5541"/>
+<path d="M260 65h40v6h-40zM267 51h26v14h-26zM263 51l17-11 17 11Z" fill="#243d50"/>
+<path d="M271 54h7v8h-7zm11 0h7v8h-7z" fill="#ffe286"/>
+<path d="M274 107v7" stroke="#243d50" stroke-width="4" stroke-linecap="round"/>
+<path d="M44 238 73 205 123 188 133 162 190 157 214 133 257 125 276 118 302 123 372 100v138Z" fill="#b09755"/>
+<path d="M44 238 73 205 123 188 133 162 190 157 214 133 245 132 213 166 228 183 187 210l-9 28Z" fill="#715963"/>
+<path d="M85 220 156 195 170 168 213 166 188 184 183 199 157 204 132 238Z" fill="#a7795b"/>
+<path d="M222 238q-17-36 47-54t4-63q80 33 19 65-43 19-22 52Z" fill="#ffcc88"/>
+<path d="M275 238 297 205 335 199 362 155 372 154v84Z" fill="#617945"/>
+<path d="M305 218l10-17m15 36 6-23m10-11 9-20" stroke="#e9bf6a" stroke-width="3"/>
+<g fill="#ffd282"><circle cx="315" cy="201" r="5"/><circle cx="355" cy="183" r="6"/><circle cx="336" cy="214" r="5"/></g>
+<path d="M44 238 73 205 123 188 133 162 186 157v81Z" fill="#162d41" opacity=".82"/>
+<path d="M186 0v238" stroke="white" stroke-width="3"/>
+<circle cx="186" cy="119" r="21" fill="white"/>
+<path d="m180 113-6 6 6 6m12-12 6 6-6 6" stroke="#1e2327" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<g fill="#1e2327" opacity=".88"><rect x="14" y="8" width="68" height="29" rx="9"/><rect x="270" y="8" width="88" height="29" rx="9"/></g>
+<g fill="white" font-size="20" text-anchor="middle" font-weight="650"><text x="48" y="30">原色</text><text x="314" y="30">调整后</text></g>
+</g>
+</svg>
+<figcaption>灯塔样片 · 压暗天空，提亮礁石</figcaption>
+</figure>
+</section>
 <section class="bead" aria-labelledby="bead-grid">
 <div>
 <div class="meta"><span class="code">NO. 005</span><a href="https://github.com/jinjp375662293-sys/deskbits/tree/main/tools/005-bead-grid" aria-label="查看第 005 期拼豆图纸的源码和测试">源码和测试 ↗</a></div>
