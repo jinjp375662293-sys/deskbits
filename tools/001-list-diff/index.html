@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="在本机核对报名和签到名单，找出两边独有、共同和重复的编号。保留前导零，可复制或下载 TXT。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>名单找差异 · DeskBits 001</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#16382f;--g:#16634d;--line:#d7e0d8;--sub:#536a60;--paper:#f5f6ee;--a:#c6f18b;--b:#ffca90}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;font-weight:600;white-space:nowrap}
+button:hover:not(:disabled){box-shadow:0 2px 6px #16382f17;border-color:#507360}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.52}
+:focus-visible{outline:3px solid #447ed6;outline-offset:3px}
+svg{vertical-align:middle;flex:none}button svg,.local svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(1072px,92%);margin:auto;padding:23px 0 28px}
+header,.row,.brand,.actions,.local,.tabset,.panehead,.panefoot,.metrics{display:flex;align-items:center}
+header,.row,.panehead,.panefoot,.metrics{justify-content:space-between}
+header{margin:0 1px 19px}
+.brand{font-weight:750;font-size:20px;letter-spacing:-.65px;gap:9px}
+.brand span{font:600 12px Consolas,monospace;letter-spacing:1.4px;margin-left:6px;padding:3px 0 3px 13px;border-left:1px solid #c9d6ca;color:var(--sub)}
+.local{gap:6px;color:var(--sub);font-size:13px}
+.hero{display:flex;align-items:center;gap:14px;justify-content:space-between}
+h1{line-height:1.14;font-size:clamp(34px,4vw,46px);letter-spacing:-1.6px;margin:0 0 8px;font-weight:800}
+p{margin:0;color:var(--sub)}
+.graph{width:148px;height:auto;margin-left:12px}
+.actions{gap:8px}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+#demo{background:var(--a);border-color:#b8e27c}
+.text{padding:6px;border:0;background:transparent;color:var(--sub);font-size:14px}
+.tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;margin:17px 0 11px}
+#context{font-size:14px;color:var(--sub)}
+#context strong{color:var(--g)}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;position:relative}
+.pane,.results{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 0 #29463608;min-width:0}
+.pane:focus-within{border-color:var(--g);box-shadow:0 0 0 2px #16634d25}
+.panehead{padding:13px 18px 8px;font-weight:700;font-size:17px}
+.badge{font:700 15px/27px Consolas,monospace;display:inline-block;text-align:center;width:27px;margin-right:9px;background:var(--a);border-radius:8px}
+.right .badge{background:var(--b)}
+.count{font-weight:500;font-size:13px;color:var(--sub)}
+textarea{display:block;width:calc(100% - 36px);margin:0 18px;resize:none;height:234px;border:none;outline:none!important;padding:0 7px 0 2px;font:16px/26px Consolas,"Microsoft YaHei",monospace;background:repeating-linear-gradient(transparent 0 25px,#eff3ed 25px 26px);scrollbar-width:thin}
+textarea::placeholder{color:#6a7972;font-size:14px}
+.panefoot{margin:0 18px;color:var(--sub);font-size:13px;padding:8px 0 9px}
+.panefoot b{font-size:16px;color:var(--ink)}
+#swap{width:41px;height:41px;border:1px solid var(--line);padding:0;border-radius:50%;position:absolute;left:50%;top:50%;margin:-20px 0 0 -20px;box-shadow:0 3px 10px #14302518;z-index:1}
+#swap svg{width:21px;height:21px}
+.results{margin-top:20px;overflow:hidden}
+.metrics{padding:15px 18px;gap:10px;flex-wrap:wrap}
+.tabset{gap:6px}
+.tabset button{border:1px solid transparent;background:transparent;color:var(--sub);padding:8px 11px}
+.tabset b{padding:1px 7px;min-width:25px;border-radius:6px;background:#edf1ec;font:600 15px/21px Consolas,monospace}
+.tabset [aria-pressed=true]{background:var(--ink);color:white}
+.tabset [aria-pressed=true] b{color:var(--ink);background:var(--a)}
+#onlyB[aria-pressed=true] b{background:var(--b)}
+.metrics .actions button{font-size:14px}
+.tray{border-top:1px solid #e5ebe5;padding:15px 22px 19px}
+#hint{font-size:14px}
+#items{display:flex;flex-wrap:wrap;gap:8px;max-height:236px;overflow:auto;margin-top:12px;list-style:none;padding:0;margin-bottom:0}
+#items:empty{display:none}
+#items li{min-width:0;max-width:100%;padding:5px 13px;border:1px solid #cfded0;border-radius:9px;background:#f1f7ef;font:600 17px/26px Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#items small{font:13px "Microsoft YaHei",sans-serif;margin-left:12px;color:var(--sub)}
+footer{display:flex;justify-content:space-between;gap:15px;font-size:13px;color:var(--sub);padding:17px 2px 0}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:11px 20px;border-radius:12px;z-index:5;width:max-content;max-width:90%}
+#toast:empty,[hidden]{display:none!important}
+dialog{width:min(440px,90%);border-radius:18px;border:1px solid var(--line);color:inherit;padding:20px}
+dialog::backdrop{background:#14281e59}dialog textarea{margin:16px 0;width:100%}
+@media(max-width:790px){.metrics{align-items:flex-start;flex-direction:column}.tabset{width:100%;justify-content:space-between}.metrics .actions{align-self:flex-end}.graph{width:116px}.inputs{gap:19px}.tools{margin-top:14px}}
+@media(max-width:610px){
+body{font-size:14px}main{padding-top:15px}header{margin-bottom:18px}.brand{font-size:18px}.brand span{font-size:11px;margin:0;padding-left:7px}.local{font-size:12px}.graph{width:79px;margin:0}
+.hero p{font-size:13px}.tools{gap:8px}.tools .actions{order:-1}.tools #context{font-size:13px;width:100%}
+.inputs{grid-template-columns:1fr;gap:12px}.panehead{padding:9px 14px 4px;font-size:15px}.panefoot{padding:4px 0 6px;margin:0 14px}.panefoot b{font-size:14px}
+textarea{height:104px;margin:0 14px;width:calc(100% - 28px)}#swap{left:auto;right:23%;height:36px;width:36px;margin:-18px 0 0;transform:rotate(90deg)}
+.results{margin-top:14px}.metrics{padding:11px 12px}.tabset{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.tabset button{padding:6px 5px;border-color:var(--line);font-size:14px}
+.metrics .actions{width:100%}.metrics .actions button{flex:1;padding:7px 4px}.tray{padding:12px 14px}footer{flex-wrap:wrap;gap:6px}.actions{gap:6px}button{padding:7px 10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#16382f"/><rect x="6" y="7" width="13" height="13" rx="4" fill="#c6f18b"/><rect x="13" y="12" width="13" height="13" rx="4" fill="#ffca90"/><path d="M13 16q0-4 4-4h2v4q0 4-4 4h-2Z" fill="#fff"/></svg>DeskBits <span>NO. 001</span></div>
+<div class="local"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>仅在本机处理</div>
+</header>
+<div class="hero"><div><h1>名单找差异</h1><p>两份名单各贴一边，每行一项。输入后自动比对。</p></div>
+<svg class="graph" aria-hidden="true" viewBox="0 0 162 87"><defs><clipPath id="cut"><circle cx="57" cy="44" r="39"/></clipPath></defs><circle cx="57" cy="44" r="39" fill="#c6f18b"/><circle cx="105" cy="44" r="39" fill="#ffca90"/><circle cx="105" cy="44" r="39" clip-path="url(#cut)" fill="#16382f"/><g fill="#16382f" font-size="17" font-weight="bold" font-family="Consolas,monospace" text-anchor="middle"><text x="43" y="50">A</text><text x="119" y="50">B</text></g><path stroke="white" stroke-width="3" stroke-linecap="round" fill="none" d="m74 44 5 5 9-11"/></svg>
+</div>
+<div class="tools">
+<div id="context">自动忽略空行和每行首尾空白，保留前导零</div>
+<div class="actions"><button id="undo" hidden>撤销替换</button><button id="clear" class="text" disabled>清空</button><button id="demo"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>试用示例</button></div>
+</div>
+<div class="inputs">
+<section class="pane">
+<div class="panehead"><label for="a"><span class="badge">A</span><span id="nameA">第一份名单</span></label><span class="count" id="totalA"></span></div>
+<textarea id="a" spellcheck="false" autocomplete="off" autocapitalize="none" placeholder="在这里粘贴第一列，例如&#10;001&#10;002&#10;003"></textarea>
+<div class="panefoot" id="metaA"></div>
+</section>
+<button id="swap" title="交换两份名单" aria-label="交换两份名单" disabled><svg viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg></button>
+<section class="pane right">
+<div class="panehead"><label for="b"><span class="badge">B</span><span id="nameB">第二份名单</span></label><span class="count" id="totalB"></span></div>
+<textarea id="b" spellcheck="false" autocomplete="off" autocapitalize="none" placeholder="在这里粘贴第二列，例如&#10;002&#10;003&#10;004"></textarea>
+<div class="panefoot" id="metaB"></div>
+</section>
+</div>
+<section class="results" aria-label="比对结果">
+<div class="metrics"><div class="tabset" role="group" aria-label="结果分类">
+<button id="onlyA">仅 A 有 <b>0</b></button><button id="onlyB">仅 B 有 <b>0</b></button><button id="both">共同项 <b>0</b></button><button id="repeat">重复项 <b>0</b></button>
+</div>
+<div class="actions">
+<button id="copy" class="primary"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg>复制结果</button>
+<button id="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 TXT</button>
+</div></div>
+<div class="tray"><p id="hint" role="status"></p><ul id="items"></ul></div>
+</section>
+<footer><span>按整行文本精确匹配，区分大小写。核对同名人员时，建议使用唯一编号。</span><span>工具不会将名单写入本地存储</span></footer>
+</main>
+<dialog id="manual"><strong>浏览器未允许自动复制，请手动复制选中的文本</strong><textarea aria-label="手动复制内容" readonly></textarea><button id="closeDialog">完成</button></dialog>
+<div id="toast" role="status"></div>
+<script id="engine">
+'use strict';
+function parseList(raw) {
+  const counts = new Map();
+  let total = 0;
+  for (const line of raw.split(/\r\n?|\n/)) {
+    const value = line.trim();
+    if (!value) continue;
+    total++;
+    counts.set(value,(counts.get(value)||0)+1);
+  }
+  return {counts,total};
+}
+function compare(a,b) {
+  const A=parseList(a), B=parseList(b);
+  const onlyA=[],onlyB=[],both=[],repeat=[];
+  for (const [value,count] of A.counts) {
+    (B.counts.has(value)?both:onlyA).push(value);
+    if (count>1 || B.counts.get(value)>1) repeat.push(value);
+  }
+  for (const [value,count] of B.counts) {
+    if (!A.counts.has(value)) {
+      onlyB.push(value);
+      if(count>1) repeat.push(value);
+    }
+  }
+  return {A,B,onlyA,onlyB,both,repeat};
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const a=$('a'), b=$('b'), tabs=['onlyA','onlyB','both','repeat'];
+const example=['001\n002\n003\n006\n006\n008\n010\n012\n015','001\n002\n006\n009\n010\n010\n12\n015'];
+let demo=false,reversed=false,prev=null,tab='onlyA',data,toastTimeout;
+function toast(message){
+  clearTimeout(toastTimeout);
+  $('toast').textContent=message;
+  toastTimeout=setTimeout(()=>$('toast').textContent='',2300);
+}
+function select(key) {
+  tab=key;
+  for (const t of tabs) {
+    $(t).setAttribute('aria-pressed',String(t===tab));
+    $(t).querySelector('b').textContent=data[t].length;
+  }
+  const values=data[tab], total=values.length;
+  $('copy').disabled=$('download').disabled=!total;
+  const empty=!data.A.total&&!data.B.total;
+  const notes={onlyA:'只出现在 A 的记录',onlyB:'只出现在 B 的记录',both:'两份名单都有的记录',repeat:'在任一名单内出现多次的记录'};
+  if(demo){
+    notes[reversed?'onlyB':'onlyA']='报了名，签到表里没找到';
+    notes[reversed?'onlyA':'onlyB']='已签到，报名表里没找到';
+    notes.both='已报名且已签到';
+  }
+  $('hint').textContent=empty?'粘贴名单或试用示例，这里会显示比对结果。':notes[tab]+' · '+total+' 项'+(tab==='repeat'&&total?'，导出仅含去重后的文本':'')+(total>200?'，仅预览前 200 项，导出包含全部':'');
+  const frag=document.createDocumentFragment();
+  for(const value of values.slice(0,200)){
+    const li=document.createElement('li');
+    li.textContent=value;
+    if(tab==='repeat'){
+      const small=document.createElement('small');
+      small.textContent='A × '+(data.A.counts.get(value)||0)+'   B × '+(data.B.counts.get(value)||0);
+      li.append(small);
+    }
+    frag.append(li);
+  }
+  $('items').replaceChildren(frag);$('items').scrollTop=0;
+}
+function update(){
+  data=compare(a.value,b.value);
+  for(const side of ['A','B']){
+    const {total,counts}=data[side];
+    $('total'+side).textContent=total+' 行有效';
+    $('meta'+side).innerHTML='<span>去重后 <b>'+counts.size+'</b> 项</span><span>多余重复行 '+(total-counts.size)+'</span>';
+  }
+  $('nameA').textContent=demo?(reversed?'签到编号':'报名编号'):'第一份名单';
+  $('nameB').textContent=demo?(reversed?'报名编号':'签到编号'):'第二份名单';
+  $('context').innerHTML=demo?'<strong>雨巷读书会 · 虚构示例</strong>　012 和 12 会分开比对':'自动忽略空行和每行首尾空白，保留前导零';
+  $('undo').hidden=!prev;
+  $('clear').disabled=$('swap').disabled=!(a.value||b.value);
+  select(tab);
+}
+function replace(isDemo){
+  if(a.value||b.value) prev={a:a.value,b:b.value,demo,reversed,tab};
+  [a.value,b.value]=isDemo?example:['',''];
+  demo=isDemo;reversed=false;tab='onlyA';update();
+}
+$('undo').onclick=()=>{
+  if(!prev)return;
+  ({a:a.value,b:b.value,demo,reversed,tab}=prev);
+  prev=null;update();
+};
+$('clear').onclick=()=>replace(false);
+$('demo').onclick=()=>replace(true);
+$('swap').onclick=()=>{
+  [a.value,b.value]=[b.value,a.value];reversed=!reversed;update();
+};
+for(const el of [a,b])el.oninput=()=>{demo=false;prev=null;update()};
+for(const key of tabs)$(key).onclick=()=>select(key);
+$('copy').onclick=async()=>{
+  const txt=data[tab].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('已复制当前分类的全部结果')}
+  catch{
+    const field=$('manual').querySelector('textarea');
+    field.value=txt;$('manual').showModal();field.select();
+  }
+};
+$('closeDialog').onclick=()=>$('manual').close();
+$('manual').onclose=()=>$('manual').querySelector('textarea').value='';
+$('download').onclick=()=>{
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([data[tab].join('\r\n')],{type:'text/plain;charset=utf-8'}));
+  link.href=url;link.download='DeskBits-'+tab+'.txt';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+if(location.hash==='#sample' && !a.value && !b.value) replace(true);
+else update();
+</script>
+</body>
+</html>
