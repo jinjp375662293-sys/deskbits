@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeskBits · 离线小工具</title>
-<meta name="description" content="可以单独下载的浏览器工具集。找出多人共同空档，把截图拼成长图，给 SRT 字幕校时，或核对两份名单。数据在本机处理，断网也能用。">
+<meta name="description" content="可以单独下载的浏览器工具集。制作拼豆图纸，找出多人共同空档，把截图拼成长图，给 SRT 字幕校时，或核对两份名单。数据在本机处理，断网也能用。">
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#133831;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
@@ -21,6 +21,12 @@ section+section{margin-top:24px}
 .meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .meta a{color:inherit;font-size:14px;text-decoration:none}
 .meta a:hover{text-decoration:underline}
+.bead{background:#292647;color:#fff4d6}
+.bead .code{color:#ff9a40}
+.bead p,.bead figcaption{color:#e7e2fd}
+.bead .start{background:#59caad;color:#17152f}
+.bead .start:hover{background:#8ceace;color:#17152f}
+.bead .figure{flex-basis:43%}
 .common{background:#0b3938;color:#fffaf0}
 .common .code{color:#ffda65}
 .common p,.common figcaption{color:#d3f1e8}
@@ -41,13 +47,51 @@ section+section{margin-top:24px}
 .sync .figure{flex-basis:42%}
 @media(max-width:800px){section{display:block}.figure{width:min(100%,335px);margin:26px auto 0}nav{height:72px}.row{gap:14px 20px}.row a{font-size:14px}header p{font-size:16px}.figure figcaption{font-size:13px}}
 @media(max-width:420px){section{padding:24px 20px}.row{gap:12px}.start{padding:10px 14px}.meta{gap:14px}}
-@media(max-width:360px){.common .row{gap:9px}.common .start{padding:10px 8px}}
+@media(max-width:360px){.common .row,.bead .row{gap:9px}.common .start,.bead .start{padding:10px 8px}}
 </style>
 </head>
 <body>
 <main>
 <nav aria-label="项目"><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#16382f"/><rect x="6" y="7" width="13" height="13" rx="4" fill="#c6f18b"/><rect x="13" y="12" width="13" height="13" rx="4" fill="#ffca90"/><path d="M13 16q0-4 4-4h2v4q0 4-4 4h-2Z" fill="white"/></svg>DeskBits</div><a href="https://github.com/jinjp375662293-sys/deskbits">GitHub ↗</a></nav>
 <header><h1>离线小工具</h1><p>每件工具只有一个网页文件，保存下来，断网也能用。</p></header>
+<section class="bead" aria-labelledby="bead-grid">
+<div>
+<div class="meta"><span class="code">NO. 005</span><a href="https://github.com/jinjp375662293-sys/deskbits/tree/main/tools/005-bead-grid" aria-label="查看第 005 期拼豆图纸的源码和测试">源码和测试 ↗</a></div>
+<h2 id="bead-grid">拼豆图纸</h2>
+<p>拼一只抱着小鱼的橘猫，每种颜色要备多少颗豆？导入图片生成网格，透明处留空。逐格补色或擦除后，导出标有颜色编号和各色用量的 PNG。</p>
+<div class="row"><a class="start" href="tools/005-bead-grid/">打开工具 →</a><a href="tools/005-bead-grid/#sample">试用示例</a><a href="tools/005-bead-grid/index.html" download="DeskBits-005.html">离线下载 ↓</a></div>
+</div>
+<figure class="figure">
+<svg viewBox="0 0 372 248" role="img" aria-label="抱着小鱼的橘猫，六色共 442 颗。A 用 176 颗，B 用 65 颗，C 用 122 颗，D 用 12 颗，E 用 13 颗，F 用 54 颗。">
+<defs>
+<pattern id="bead-board" patternUnits="userSpaceOnUse" width="9" height="9" x="12" y="12"><circle cx="4.5" cy="4.5" r="1.4" fill="#d0cbe4"/></pattern>
+<pattern id="bead-hole" patternUnits="userSpaceOnUse" width="9" height="9"><circle cx="4.5" cy="4.5" r="2.9" fill="none" stroke="white" stroke-width="2.85"/></pattern>
+<mask id="bead-shape"><rect width="216" height="216" fill="url(#bead-hole)"/></mask>
+</defs>
+<rect width="372" height="240" rx="21" fill="#fffdf5"/>
+<rect width="216" height="216" x="12" y="12" rx="11" fill="#edeafa"/>
+<rect width="216" height="216" x="12" y="12" fill="url(#bead-board)"/>
+<g transform="translate(12 12)" mask="url(#bead-shape)"><g transform="scale(9)">
+<path fill="#292647" d="M3 0h2v1h-2zM16 0h2v1h-2zM2 1h1v1h-1zM5 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM2 2h1v1h-1zM6 2h9v1h-9zM18 2h1v1h-1zM2 3h1v1h-1zM18 3h1v1h-1zM2 4h1v1h-1zM18 4h1v1h-1zM2 5h1v1h-1zM18 5h1v1h-1zM2 6h1v1h-1zM18 6h1v1h-1zM1 7h1v1h-1zM6 7h1v1h-1zM15 7h1v1h-1zM19 7h1v1h-1zM1 8h1v1h-1zM5 8h2v1h-2zM14 8h2v1h-2zM19 8h1v1h-1zM1 9h1v1h-1zM5 9h2v1h-2zM14 9h2v1h-2zM19 9h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1zM19 10h1v1h-1zM0 11h2v1h-2zM8 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM19 11h2v1h-2zM2 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM18 12h1v1h-1zM20 12h3v1h-3zM3 13h1v1h-1zM5 13h3v1h-3zM9 13h4v1h-4zM14 13h3v1h-3zM18 13h2v1h-2zM23 13h1v1h-1zM3 14h2v1h-2zM9 14h4v1h-4zM17 14h2v1h-2zM23 14h1v1h-1zM2 15h2v1h-2zM5 15h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1zM16 15h1v1h-1zM18 15h2v1h-2zM21 15h1v1h-1zM23 15h1v1h-1zM2 16h1v1h-1zM4 16h5v1h-5zM13 16h5v1h-5zM19 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM1 17h1v1h-1zM9 17h1v1h-1zM15 17h2v1h-2zM19 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM1 18h1v1h-1zM4 18h1v1h-1zM8 18h1v1h-1zM18 18h2v1h-2zM21 18h1v1h-1zM23 18h1v1h-1zM1 19h1v1h-1zM9 19h1v1h-1zM15 19h2v1h-2zM19 19h2v1h-2zM23 19h1v1h-1zM2 20h1v1h-1zM14 20h2v1h-2zM17 20h3v1h-3zM22 20h1v1h-1zM3 21h11v1h-11zM20 21h2v1h-2zM2 22h1v1h-1zM7 22h9v1h-9zM20 22h1v1h-1zM3 23h17v1h-17z"/>
+<path fill="#fff4d6" d="M10 6h1v1h-1zM5 7h1v1h-1zM9 7h3v1h-3zM14 7h1v1h-1zM9 8h3v1h-3zM8 9h5v1h-5zM7 10h3v1h-3zM11 10h3v1h-3zM5 11h3v1h-3zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h3v1h-3zM7 12h2v1h-2zM12 12h2v1h-2zM8 13h1v1h-1zM13 13h1v1h-1zM5 14h4v1h-4zM13 14h4v1h-4zM4 15h1v1h-1zM6 15h3v1h-3zM13 15h3v1h-3zM17 15h1v1h-1zM6 20h5v1h-5zM14 21h2v1h-2zM3 22h4v1h-4zM16 22h4v1h-4z"/>
+<path fill="#ff9a40" d="M3 1h2v1h-2zM16 1h2v1h-2zM3 2h3v1h-3zM15 2h3v1h-3zM3 3h1v1h-1zM6 3h3v1h-3zM10 3h1v1h-1zM12 3h3v1h-3zM17 3h1v1h-1zM3 4h2v1h-2zM7 4h2v1h-2zM10 4h1v1h-1zM12 4h2v1h-2zM16 4h2v1h-2zM3 5h6v1h-6zM10 5h1v1h-1zM12 5h6v1h-6zM3 6h7v1h-7zM11 6h7v1h-7zM2 7h3v1h-3zM7 7h2v1h-2zM12 7h2v1h-2zM16 7h3v1h-3zM2 8h3v1h-3zM7 8h2v1h-2zM12 8h2v1h-2zM16 8h3v1h-3zM2 9h3v1h-3zM7 9h1v1h-1zM13 9h1v1h-1zM16 9h3v1h-3zM2 10h1v1h-1zM5 10h2v1h-2zM14 10h2v1h-2zM18 10h1v1h-1zM2 11h3v1h-3zM16 11h3v1h-3zM3 12h4v1h-4zM14 12h4v1h-4zM4 13h1v1h-1zM17 13h1v1h-1zM20 13h3v1h-3zM19 14h2v1h-2zM20 15h1v1h-1zM22 15h1v1h-1zM3 16h1v1h-1zM18 16h1v1h-1zM22 16h1v1h-1zM22 17h1v1h-1zM21 19h2v1h-2zM16 20h1v1h-1zM21 20h1v1h-1zM16 21h2v1h-2z"/>
+<path fill="#d45839" d="M9 3h1v1h-1zM11 3h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM21 14h2v1h-2zM22 18h1v1h-1zM20 20h1v1h-1zM18 21h2v1h-2z"/>
+<path fill="#ff98ab" d="M4 3h2v1h-2zM15 3h2v1h-2zM5 4h2v1h-2zM14 4h2v1h-2zM3 10h2v1h-2zM16 10h2v1h-2zM10 12h1v1h-1z"/>
+<path fill="#59caad" d="M10 15h2v1h-2zM9 16h4v1h-4zM2 17h7v1h-7zM10 17h5v1h-5zM17 17h2v1h-2zM2 18h2v1h-2zM5 18h3v1h-3zM9 18h9v1h-9zM2 19h7v1h-7zM10 19h5v1h-5zM17 19h2v1h-2zM3 20h3v1h-3zM11 20h3v1h-3z"/>
+</g></g>
+<path d="M246 18v204" stroke="#d0cbe4" stroke-width="2" stroke-dasharray="4 5"/>
+<g fill="#292647" font-size="21" font-weight="700" font-family="Consolas,monospace">
+<circle cx="275" cy="36" r="11" fill="#292647" stroke="#292647" stroke-width=".6"/><text x="298" y="43">A</text><text x="349" y="43" text-anchor="end">176</text>
+<circle cx="275" cy="68" r="11" fill="#fff4d6" stroke="#292647" stroke-width=".6"/><text x="298" y="75">B</text><text x="349" y="75" text-anchor="end">65</text>
+<circle cx="275" cy="100" r="11" fill="#ff9a40" stroke="#292647" stroke-width=".6"/><text x="298" y="107">C</text><text x="349" y="107" text-anchor="end">122</text>
+<circle cx="275" cy="132" r="11" fill="#d45839" stroke="#292647" stroke-width=".6"/><text x="298" y="139">D</text><text x="349" y="139" text-anchor="end">12</text>
+<circle cx="275" cy="164" r="11" fill="#ff98ab" stroke="#292647" stroke-width=".6"/><text x="298" y="171">E</text><text x="349" y="171" text-anchor="end">13</text>
+<circle cx="275" cy="196" r="11" fill="#59caad" stroke="#292647" stroke-width=".6"/><text x="298" y="203">F</text><text x="349" y="203" text-anchor="end">54</text>
+</g>
+</svg>
+<figcaption>24 × 24 格 · 6 色 · 共 442 颗</figcaption>
+</figure>
+</section>
 <section class="common" aria-labelledby="common-time">
 <div>
 <div class="meta"><span class="code">NO. 004</span><a href="https://github.com/jinjp375662293-sys/deskbits/tree/main/tools/004-common-time" aria-label="查看第 004 期找共同空档的源码和测试">源码和测试 ↗</a></div>
