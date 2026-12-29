@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="无需上传视频，离线调整 SRT 字幕。支持整段平移和两点线性校时，预览后另存新文件。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>字幕对时 · DeskBits 002</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#211e3a;--muted:#68657e;--accent:#6447ce;--edge:#dedde9;--soft:#f6f5fb;--gold:#ffc36d;--lav:#c2aeff;--mono:Consolas,"Liberation Mono",monospace}
+body{margin:0;background:#f4f3fa;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+main{width:min(1136px,94%);margin:auto;padding:22px 0 26px}
+.flex,nav,header,.actions,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{margin-bottom:20px}.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.brand small{font:700 14px var(--mono);letter-spacing:1px;color:var(--muted);margin-left:3px}
+nav>span,footer,p{font-size:14px;color:var(--muted)}h1,h2,p{margin:0}h1{font-size:36px;line-height:1.3;letter-spacing:-1px}h2{font-size:18px;line-height:1.4}
+button,input,textarea{font:inherit;color:inherit}button,input,textarea{border:1px solid var(--edge);border-radius:10px;background:white}
+button{font-weight:600;font-size:14px;cursor:pointer;padding:9px 15px;white-space:nowrap;transition:background .14s}
+button:enabled:hover{background:#efebff;color:#4928b2}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8e75fa;outline-offset:2px}
+.primary{background:var(--accent);color:white;border-color:transparent}.primary:enabled:hover{background:#5334b9;color:white}
+header{background:var(--ink);border-radius:20px;padding:23px 29px;color:white;gap:28px}header p{color:#dad6ed;margin-top:8px}
+.hero{flex:0 0 47%;display:grid;grid-template-columns:65px 1fr;align-items:center;gap:13px 10px;font-size:13px}
+.track{display:flex;position:relative;align-items:center;height:25px;gap:4%;border-radius:5px;background:#363250;overflow:hidden}
+.track:after{position:absolute;content:"";inset:0;background:repeating-linear-gradient(90deg,#ffffff27 0 1px,transparent 1px 13px);pointer-events:none}
+.track i{height:100%;border-radius:5px;background:var(--lav);width:23%}.track i:first-child{margin-left:4%;width:16%}.track i:last-child{width:29%}
+.track:nth-child(4) i{background:var(--gold)}.track:nth-child(4) i:first-child{margin-left:9%}.track:nth-child(4){gap:7%}
+.workspace{display:grid;grid-template-columns:1fr 1.06fr;gap:16px;margin:18px 0}
+section{border:1px solid var(--edge);background:white;border-radius:18px;padding:19px 22px;min-width:0}
+.step{display:inline-block;vertical-align:2px;margin-right:10px;color:var(--accent);font:700 15px var(--mono)}
+.actions{gap:8px}.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:6px 8px}
+textarea{width:100%;display:block;resize:vertical;height:216px;min-height:150px;margin:13px 0 9px;padding:12px;background:var(--soft);font:15px/1.45 var(--mono);tab-size:2;white-space:pre}
+textarea::placeholder{color:#75738a}#filename{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#srcPanel.drag{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--lav)}
+#methods{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);padding:4px;border-radius:12px;margin:14px 0}
+#methods button{background:transparent;border-color:transparent;padding:8px}#methods [aria-pressed=true]{background:white;border-color:#d9d2f2;color:var(--accent);box-shadow:0 2px 4px #201d3a0c}
+#fixedBox{padding-top:8px}.shiftline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;margin:15px 0}
+input{padding:9px 5px;min-width:0;width:100%;text-align:center;font:600 17px var(--mono);font-variant-numeric:tabular-nums}
+#shift{font-size:22px}#pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center;font-size:13px;color:var(--muted)}
+#pair b{color:var(--ink)}#pair input:nth-of-type(even){background:#f6f3ff;border-color:#d9cffc;color:#5030bd}#anchorBox p{margin-top:13px}
+#preview{padding-bottom:8px}#status{margin:10px 0 12px;font-size:14px;color:#396056;overflow-wrap:anywhere}#status.error,#fileError{color:#ac2b26}#fileError{margin-top:6px}
+.line{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) minmax(88px,.6fr);gap:14px;align-items:center;border-top:1px solid #eae8f1;padding:12px 14px}
+.line.head{border:none;color:var(--muted);background:var(--soft);border-radius:8px;font-size:13px;padding-block:8px}
+.cue{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.times{font:600 16px/1.35 var(--mono)}.times small{display:block;font-size:13px;color:var(--muted);font-weight:400}.new{color:var(--accent)}
+.offset{font:600 15px var(--mono);text-align:right}.line>:last-child{text-align:right}.bottom{justify-content:center;margin:12px 0 6px}#pager{font:14px var(--mono)}
+footer{margin:14px 2px;flex-wrap:wrap;font-size:13px}.hint{font-size:13px}
+@media(max-width:930px){.workspace{grid-template-columns:1fr}.hero{flex-basis:39%}textarea{height:180px}}
+@media(max-width:680px){main{width:94%;padding-top:15px}nav{margin:0 3px 12px}.brand{font-size:19px;gap:7px}.brand small,nav>span{font-size:12px}
+header{padding:18px 19px}h1{font-size:28px}h2{font-size:17px}.hero{display:none}section{padding:15px 13px;border-radius:14px}.workspace{gap:12px;margin:12px 0}
+button{padding:8px 10px;font-size:13px}.step{margin-right:5px;font-size:13px}.actions{gap:4px}.flex{gap:5px;flex-wrap:wrap}
+#pair{gap:7px 4px}#pair input{font-size:clamp(12px,3.8vw,16px);padding:10px 2px}#pair span{font-size:12px}
+.line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;padding:10px 2px}.cue{grid-column:1/-1;font-size:14px}
+.times{font-size:clamp(12px,3.6vw,16px)}.times small,.offset{font-size:12px}.line.head{padding:8px 1px;font-size:12px}.line.head span:first-child{display:none}.line.head span:last-child,.offset{width:56px;overflow-wrap:anywhere}
+.shiftline button{font-size:12px;padding:8px}#shift{font-size:18px}.hint,footer{font-size:12px}textarea{font-size:13px}
+}
+@media(min-width:931px){textarea{height:269px}}
+@media(max-width:370px){nav{gap:3px}.brand,.brand small,nav>span{white-space:nowrap}.brand{font-size:17px;gap:4px}.brand small{font-size:11px}.brand svg{width:25px}nav>span{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<nav><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#211e3a"/><path stroke="#c2aeff" d="M6 11h14" stroke-width="5"/><path stroke="#ffc36d" d="M12 21h14" stroke-width="5"/><path stroke="#fff" d="M16 5v22" stroke-width="2"/></svg>DeskBits <small>NO. 002</small></div><span>离线可用 · 本机处理</span></nav>
+<header><div><h1>字幕对时</h1><p>字幕总是抢先，或越播越偏？校准时间轴，另存为 SRT。</p></div>
+<div class="hero" aria-hidden="true"><span>原字幕</span><div class="track"><i></i><i></i><i></i></div><span>校正后</span><div class="track"><i></i><i></i><i></i></div></div></header>
+<div class="workspace">
+<section id="srcPanel">
+<div class="flex"><h2><span class="step">01</span>原字幕</h2><div class="actions"><button id="demo">试用示例</button><button id="open" class="primary">打开 SRT</button></div></div>
+<input type="file" id="file" accept=".srt,text/plain" hidden>
+<textarea id="source" aria-label="原始 SRT 字幕" autocomplete="off" spellcheck="false" placeholder="粘贴字幕或拖入一个 .srt 文件&#10;&#10;1&#10;00:00:10,000 --> 00:00:12,000&#10;站台亮起了灯。"></textarea>
+<div class="flex"><p id="filename">UTF-8 编码 · 无需视频文件</p><div class="actions"><button id="undo" class="ghost" hidden>撤销替换</button><button id="clear" class="ghost" disabled>清空</button></div></div>
+<p id="fileError" role="alert" hidden></p>
+</section>
+<section id="settings">
+<div class="flex"><h2><span class="step">02</span>校时方式</h2><button id="reset" class="ghost">重置时间</button></div>
+<div id="methods" role="group" aria-label="校时方式"><button id="fixed" aria-pressed="true">整段平移</button><button id="anchors" aria-pressed="false">两点校时</button></div>
+<div id="fixedBox"><p><label for="shift">移动秒数 · 正数延后，负数提前</label></p>
+<div class="shiftline"><button id="minus">− 0.1 秒</button><input id="shift" type="text" autocomplete="off" value="0" spellcheck="false"><button id="plus">+ 0.1 秒</button></div>
+<p>每句都早了 1.2 秒？填 1.2，所有字幕都会晚 1.2 秒出现。</p></div>
+<div id="anchorBox" hidden>
+<div id="pair"><span></span><span>原字幕开始</span><span></span><span>画面对应时刻</span>
+<b>点 1</b><input id="a" aria-label="点一原时间" autocomplete="off" placeholder="00:00:00,000"><span>→</span><input id="x" aria-label="点一目标时间" autocomplete="off" placeholder="00:00:00,000">
+<b>点 2</b><input id="b" aria-label="点二原时间" autocomplete="off" placeholder="00:01:00,000"><span>→</span><input id="y" aria-label="点二目标时间" autocomplete="off" placeholder="00:01:00,000"></div>
+<p class="hint">选两句相隔较远的字幕，填入各自应该出现的时刻。所有时间按同一比例拉伸或压缩，包括两点之外的字幕。</p></div>
+</section>
+</div>
+<section id="preview">
+<div class="flex"><h2><span class="step">03</span>对照预览</h2><button class="primary" id="download" disabled>另存 SRT ↓</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="comparison" hidden><div class="line head"><span>字幕内容</span><span>原起止时间</span><span>校正后起止时间</span><span>起点变化</span></div><div id="rows"></div></div>
+<div id="paging" class="flex bottom" hidden><button id="prev">上一页</button><span id="pager"></span><button id="next">下一页</button></div>
+</section>
+<footer><span>只修改时间，导出时按文件顺序重新编号。字幕不上传。</span><span>如果中间剪掉过片段，请分段校准。</span></footer>
+</main>
+<script id="engine">
+'use strict';
+const SRT = (() => {
+  const MAX = 100 * 3600000 - 1;
+  const pad = (value, length = 2) => String(value).padStart(length, '0');
+
+  function time(input) {
+    const match = typeof input === 'string' &&
+      /^(\d{2}):([0-5]\d):([0-5]\d)[,.](\d{3})$/.exec(input.trim());
+    if (!match) throw Error('时间格式应为 00:00:00,000，分和秒不能超过 59');
+    const [, hh, mm, ss, ms] = match.map(Number);
+    return ((hh * 60 + mm) * 60 + ss) * 1000 + ms;
+  }
+  const inRange = n => Number.isInteger(n) && n >= 0 && n <= MAX;
+  function fmt(ms) {
+    if (!inRange(ms)) throw Error('时间需在 00:00:00,000 到 99:59:59,999 之间');
+    return pad(Math.floor(ms / 3600000)) + ':' + pad(Math.floor(ms / 60000) % 60) +
+      ':' + pad(Math.floor(ms / 1000) % 60) + ',' + pad(ms % 1000, 3);
+  }
+
+  function checkTimes(start, end, n) {
+    if (start < 0 || end < 0) throw Error('第 ' + n + ' 条早于 0 秒，请减小提前量或调整对时点');
+    if (!inRange(start) || !inRange(end)) throw Error('第 ' + n + ' 条时间超出范围或不是整数毫秒');
+    if (end <= start) throw Error('第 ' + n + ' 条结束时间必须晚于开始时间');
+  }
+  function checkCues(cues) {
+    if (!Array.isArray(cues) || !cues.length) throw Error('请先载入 SRT 字幕');
+    for (let i = 0; i < cues.length; i++) {
+      const cue = cues[i];
+      if (!cue || typeof cue.text !== 'string' || !cue.text.trim())
+        throw Error('第 ' + (i + 1) + ' 条缺少字幕内容');
+      checkTimes(cue.start, cue.end, i + 1);
+    }
+  }
+
+  function parse(input) {
+    if (typeof input !== 'string' || !input.trim()) throw Error('请先载入 SRT 字幕');
+    if (/[\0\uFFFD]/.test(input)) throw Error('字幕编码异常，请使用 UTF-8 文本');
+    const lines = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+    const cues = [];
+    let i = 0;
+    while (i < lines.length) {
+      if (!lines[i].trim()) { i++; continue; }
+      if (/^\d+$/.test(lines[i].trim())) i++;
+      const at = i + 1;
+      const parts = (lines[i++] || '').split('-->');
+      if (parts.length !== 2) throw Error('第 ' + at + ' 行缺少有效的 SRT 时间轴');
+      let start, end;
+      try { start = time(parts[0]); end = time(parts[1]); }
+      catch { throw Error('第 ' + at + ' 行时间有误，请用 00:00:00,000 --> 00:00:01,000'); }
+      checkTimes(start, end, cues.length + 1);
+      const first = i;
+      while (i < lines.length && lines[i].trim()) {
+        if (/^\s*\d+:\d+:\d+.*-->/.test(lines[i]))
+          throw Error('第 ' + (i + 1) + ' 行前缺少字幕分隔空行');
+        i++;
+      }
+      if (i === first) throw Error('第 ' + at + ' 行时间轴下缺少字幕内容');
+      cues.push({start, end, text: lines.slice(first, i).join('\n')});
+    }
+    checkCues(cues);
+    return cues;
+  }
+
+  function mapper(params) {
+    if (!params || typeof params !== 'object') throw Error('请指定校时方式');
+    if ('shift' in params) {
+      if (['a','b','x','y'].some(k => k in params)) throw Error('只能选择一种校时方式');
+      const shift = params.shift;
+      if (!Number.isSafeInteger(shift)) throw Error('偏移量须为整数毫秒');
+      return t => t + shift;
+    }
+    const {a, b, x, y} = params;
+    if (![a,b,x,y].every(inRange)) throw Error('请填写两组有效的对时点');
+    if (b <= a || y <= x) throw Error('第二个对时点的原时间和目标时间都要晚于第一个');
+    // 用整数分数运算，长片和正好半毫秒的边界都按同一规则舍入。
+    const span = BigInt(b - a), delta = BigInt(y - x), base = BigInt(x) * span;
+    return t => {
+      const numerator = base + BigInt(t - a) * delta;
+      if (numerator < 0n) return -1;
+      return Number((numerator + span / 2n) / span);
+    };
+  }
+  function adjust(cues, params) {
+    checkCues(cues);
+    const map = mapper(params);
+    return cues.map((cue, i) => {
+      const start = map(cue.start), end = map(cue.end);
+      checkTimes(start, end, i + 1);
+      return {start, end, text: cue.text};
+    });
+  }
+  function write(cues) {
+    checkCues(cues);
+    return cues.map(({start, end, text}, i) =>
+      String(i + 1) + '\r\n' + fmt(start) + ' --> ' + fmt(end) + '\r\n' +
+      text.replace(/\r\n?|\n/g, '\r\n')
+    ).join('\r\n\r\n') + '\r\n';
+  }
+  return {time, fmt, parse, adjust, write};
+})();
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sample='1\n00:00:10,000 --> 00:00:12,000\n站台亮起了灯。\n\n2\n00:01:00,000 --> 00:01:02,000\n远处传来汽笛声。\n\n3\n00:01:50,000 --> 00:01:52,000\n末班车进站了。';
+const src=$('source'), statusBox=$('status'), ids=['a','b','x','y','shift'];
+let cues=[], result=[], pairMode=false, offset=0, prior=null, serial=0, outName='subtitles', parseError='', fileProblem='';
+const perPage=40;
+function field(id,mode){ $(id).setAttribute('aria-pressed',String(mode)) }
+function showMode(pair){
+  pairMode=pair; field('fixed',!pair);field('anchors',pair);
+  $('fixedBox').hidden=pair;$('anchorBox').hidden=!pair;
+}
+function sec(ms){return (ms>0?'+':'')+Number((ms/1000).toFixed(3))+' s'}
+function readShift(){
+  const value=$('shift').value.trim();
+  if(!/^[+-]?(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/.test(value)||Math.abs(Number(value))>=360000)
+    throw Error('请输入有效秒数，最多三位小数，例如 -0.75');
+  return Math.round(Number(value)*1000);
+}
+function fillPoints(){
+  const start=cues[0]?.start, end=cues.at(-1)?.start;
+  $('x').value=$('a').value=start==null?'':SRT.fmt(start);
+  $('y').value=$('b').value=end>start?SRT.fmt(end):'';
+}
+function buildRows(){
+  $('rows').replaceChildren();
+  const batch=document.createDocumentFragment();
+  for(let i=offset;i<Math.min(offset+perPage,result.length);i++){
+    const row=document.createElement('div');
+    row.className='line';
+    function part(className,content){
+      const el=document.createElement('span');el.className=className;
+      el.textContent=content;row.append(el);return el;
+    }
+    const from=cues[i], to=result[i];
+    part('cue',from.text);
+    for(const item of [from,to]){
+      const cell=part(item===to?'times new':'times',SRT.fmt(item.start));
+      const end=document.createElement('small');end.textContent=SRT.fmt(item.end);cell.append(end);
+    }
+    part('offset',sec(to.start-from.start));batch.append(row);
+  }
+  $('rows').append(batch);
+  $('paging').hidden=result.length<=perPage;
+  $('prev').disabled=offset===0;$('next').disabled=offset+perPage>=result.length;
+  $('pager').textContent=(1+offset/perPage)+' / '+Math.ceil(result.length/perPage);
+}
+function preview(){
+  result=[];offset=0;
+  statusBox.className='';
+  try{
+    if(fileProblem)throw Error('未载入新文件。修改原字幕或重新打开文件后再导出。');
+    if(parseError)throw Error(parseError);
+    const params=pairMode?Object.fromEntries(['a','b','x','y'].map(id=>[id,SRT.time($(id).value)])):{shift:readShift()};
+    result=SRT.adjust(cues,params);
+    const info=pairMode?'时间间隔倍率 '+Number(((params.y-params.x)/(params.b-params.a)).toFixed(6))+'×':'整段平移 '+sec(params.shift);
+    statusBox.textContent=result.length+' 条字幕  ·  '+info+'  ·  上行开始，下行结束';
+  }catch(e){
+    statusBox.textContent=e.message;
+    if(src.value.trim()||fileProblem)statusBox.className='error';
+  }
+  $('comparison').hidden=$('download').disabled=!result.length;
+  $('clear').disabled=!src.value&&!fileProblem;
+  $('undo').hidden=!prior;
+  buildRows();
+}
+function parse(){
+  cues=[];parseError='';
+  try{cues=SRT.parse(src.value)}catch(e){parseError=e.message}
+}
+function clearFailure(){fileProblem='';$('fileError').hidden=true}
+function reset(){fillPoints();$('shift').value='0';showMode(false)}
+function loadText(text,label,name,demo=false){
+  serial++;clearFailure();
+  if(src.value)prior={text:src.value,label:$('filename').textContent,name:outName,pairMode,values:ids.map(id=>$(id).value)};
+  src.value=text;$('filename').textContent=label;outName=name;
+  parse();reset();
+  if(demo){
+    $('x').value='00:00:11,200';$('y').value='00:01:53,200';
+    $('shift').value='1.2';showMode(true);
+  }
+  preview();
+}
+$('undo').onclick=()=>{
+  if(!prior)return;
+  serial++;clearFailure();src.value=prior.text;outName=prior.name;$('filename').textContent=prior.label;
+  ids.forEach((id,i)=>$(id).value=prior.values[i]);showMode(prior.pairMode);prior=null;parse();preview();
+};
+$('clear').onclick=()=>loadText('','UTF-8 编码 · 无需视频文件','subtitles');
+$('demo').onclick=()=>loadText(sample,'站台 · 虚构示例','platform-demo',true);
+let replacing=false;
+src.onbeforeinput=()=>{replacing=src.selectionStart===0&&src.selectionEnd===src.value.length};
+src.oninput=()=>{
+  const fresh=replacing||!src.value||outName==='platform-demo';
+  replacing=false;
+  serial++;prior=null;clearFailure();outName='subtitles';$('filename').textContent='手动输入 · UTF-8';
+  parse();if(fresh)reset();else if(!pairMode)fillPoints();preview()
+};
+$('fixed').onclick=()=>{showMode(false);preview()};
+$('anchors').onclick=()=>{if(!$('a').value&&!$('b').value)fillPoints();showMode(true);preview()};
+$('reset').onclick=()=>{reset();preview()};
+for(const id of ids)$(id).oninput=preview;
+for(const [id,n] of [['minus',-100],['plus',100]])$(id).onclick=()=>{
+  let amount;try{amount=readShift()}catch{amount=0}
+  $('shift').value=String((amount+n)/1000);preview()
+};
+for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{
+  offset+=n*perPage;buildRows();$('preview').scrollIntoView({block:'start'})
+};
+async function openFiles(files){
+  if(!files.length)return;
+  const turn=++serial,f=files[0];
+  try{
+    if(files.length!==1||!f.name.toLowerCase().endsWith('.srt'))throw Error('请选择一个 .srt 文件');
+    if(f.size>12*1024*1024)throw Error('文件超过 12 MiB，请先分段');
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+    if(turn===serial)loadText(text,f.name,f.name.slice(0,-4)||'subtitles');
+  }catch(e){
+    if(turn!==serial)return;
+    fileProblem=e instanceof TypeError?'请先把字幕转为 UTF-8 编码':e.message;
+    $('fileError').textContent=fileProblem;$('fileError').hidden=false;preview();
+  }
+}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=e=>{openFiles(Array.from(e.target.files));e.target.value=''};
+for(const evt of ['dragover','drop'])window.addEventListener(evt,e=>e.preventDefault());
+$('srcPanel').ondragover=()=>$('srcPanel').classList.add('drag');
+$('srcPanel').ondragleave=()=>$('srcPanel').classList.remove('drag');
+$('srcPanel').ondrop=e=>{$('srcPanel').classList.remove('drag');openFiles(Array.from(e.dataTransfer.files))};
+$('download').onclick=()=>{
+  if(!result.length)return;
+  const file=new Blob([SRT.write(result)],{type:'application/x-subrip;charset=utf-8'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(file);link.download=outName+'-synced.srt';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+if(location.hash==='#sample')$('demo').click();else{parse();preview()}
+
+</script>
+</body></html>
