@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeskBits · 离线小工具</title>
-<meta name="description" content="可以单独下载的浏览器工具集。把一张 A4 纸折成八页小书，给照片局部调光，制作拼豆图纸，找出多人共同空档，把截图拼成长图，给 SRT 字幕校时，或核对两份名单。数据在本机处理，断网也能用。">
+<meta name="description" content="可以单独下载的浏览器工具集。把视频片段做成循环 GIF，把一张 A4 纸折成八页小书，给照片局部调光，制作拼豆图纸，找出多人共同空档，把截图拼成长图，给 SRT 字幕校时，或核对两份名单。数据在本机处理，断网也能用。">
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ee;color:#133831;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
@@ -21,6 +21,14 @@ section+section{margin-top:24px}
 .meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .meta a{color:inherit;font-size:14px;text-decoration:none}
 .meta a:hover{text-decoration:underline}
+.loopmint{background:#103c38;color:#f6fff4}
+.loopmint .code{color:#89f3bf}
+.loopmint p,.loopmint figcaption{color:#d4ede4}
+.loopmint p{text-wrap:pretty}
+.loopmint .start{background:#89f3bf;color:#103c38}
+.loopmint .start:hover{background:#b3ffdc;color:#103c38}
+.loopmint .figure{flex-basis:43%}
+@media(max-width:360px){.loopmint .row{gap:9px}.loopmint .start{padding:10px 8px}}
 .foldlet{background:#193451;color:#fff6da}
 .foldlet .code{color:#ffbe6c}
 .foldlet p,.foldlet figcaption{color:#f7ebd3}
@@ -67,6 +75,58 @@ section+section{margin-top:24px}
 <main>
 <nav aria-label="项目"><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#16382f"/><rect x="6" y="7" width="13" height="13" rx="4" fill="#c6f18b"/><rect x="13" y="12" width="13" height="13" rx="4" fill="#ffca90"/><path d="M13 16q0-4 4-4h2v4q0 4-4 4h-2Z" fill="white"/></svg>DeskBits</div><a href="https://github.com/jinjp375662293-sys/deskbits">GitHub ↗</a></nav>
 <header><h1>离线小工具</h1><p>每件工具只有一个网页文件，保存下来，断网也能用。</p></header>
+<section class="loopmint" aria-labelledby="loopmint">
+<div>
+<div class="meta"><span class="code">NO. 008</span><a href="https://github.com/jinjp375662293-sys/deskbits/tree/main/tools/008-loopmint" aria-label="查看第 008 期回环动图的源码和测试">源码和测试 ↗</a></div>
+<h2 id="loopmint">回环动图</h2>
+<p>录屏做成 GIF，文件太大发不出去？截取一小段，裁好画面，选正放、倒放或往返。设好体积目标，超出时自动尝试缩小画面，保留时长。下载前可查看实际大小。</p>
+<div class="row"><a class="start" href="tools/008-loopmint/">打开工具 →</a><a href="tools/008-loopmint/moonlight.gif" aria-label="看动图《月夜速递》，489.1 KB">看动图</a><a href="tools/008-loopmint/index.html" download="DeskBits-008.html">离线下载 ↓</a></div>
+</div>
+<figure class="figure">
+<svg viewBox="0 0 372 232" role="img" aria-label="小猫骑车送信的动图示意。一次实测中，同一段 GIF 从 1.19 MB 缩至 489.1 KB，仍为 46 帧。">
+<defs>
+<clipPath id="lm-corners"><rect width="96" height="96" rx="8"/></clipPath>
+<g id="lm-wheel"><circle r="10" fill="#291c3b"/><circle r="6.6" fill="#ffeece"/><circle r="4.5" fill="#554064"/><circle r="2" fill="#ffb76e"/></g>
+<g id="lm-courier" clip-path="url(#lm-corners)">
+<rect width="96" height="96" fill="#382b6a"/>
+<path fill="#684591" d="M0 15h96v28H0Z"/>
+<path fill="#a35896" d="M0 23h96v28H0Z"/>
+<path fill="#fa9980" d="M0 31h96v23H0Z"/>
+<circle cx="76" cy="16" r="10" fill="#f7b576"/><circle cx="76" cy="16" r="8.2" fill="#fff5b5"/>
+<path fill="#ffdfbb" d="M9 23h14v2H9zm59-1h23v2H68zM2 33h24v2H2zm65-3h11v2H67z"/>
+<path fill="#fff5d5" d="M14 9h2v2h2v2h-2v2h-2v-2h-2v-2h2zm15 7h2v2h-2zm10-9h2v2h-2zm17 4h2v2h-2zm34 0h2v2h-2zM5 18h2v2H5z"/>
+<path fill="#684079" d="M0 43 15 35 30 44 54 46 76 33 96 44V60H0Z"/>
+<path fill="#342858" d="M0 41h6v5h6v-4h8v9h9v7h41V44h5v-5h8v6h5v-8h8v34H0Z"/>
+<path fill="#ffc472" d="M2 46h2v3H2zm13 0h2v3h-2zm59 1h3v3h-3zm6-5h2v2h-2zm10-2h2v3h-2zm0 7h2v3h-2z"/>
+<path fill="#756792" d="M0 60h96v36H0Z"/>
+<path stroke="#e4b39c" stroke-width="2" d="M0 62h96M0 89h22m14 0h21m15 0h24"/>
+<path stroke="#463760" stroke-width="3" d="M8 84h75M0 73h11m75 0h10"/>
+<use href="#lm-wheel" x="25" y="75"/><use href="#lm-wheel" x="70" y="75"/>
+<g stroke="#281b38" stroke-width="1.9" stroke-linejoin="round">
+<path fill="#ffbd62" d="M16 48h17v14H16z"/>
+<path fill="#fff7dc" d="M16 48h17l-8 7z"/>
+<path fill="#fff4d3" d="M37 49h15l5 11h-6l5 9h-9l-7-9H35l-5-4z"/>
+<path fill="#fff4d3" d="M51 51h5l8 4-3 4-9-2"/>
+<path fill="#ff4d37" d="M14 69v-5l5-5h21l5 4v7h13l4-8-5-8h12l3 9h4l6 6v2H66l-6 5H39l-3-6H16Z"/>
+<path fill="#ffcc7a" d="M66 53h6l3 3v4h-9z"/>
+<path fill="#ff4d37" d="M39 47H28l-5-5-7 2-7-4 6-4 9 1 7 4h9zm-6 0h21v5H33z"/>
+<path fill="#fff6d9" d="M28 34v-14l3-3 10 8h9l10-8 2 3v14l3 3v5l-6 6H31l-6-5v-6Z"/>
+</g>
+<path fill="#ffa15f" d="M31 21l7 6-7 3zm28 0v9l-7-3zm-19 5h9v3h-3v3h-3v-3h-3z"/>
+<path fill="#352036" d="M36 34h4v5h-4zm16 0h4v5h-4zM44 39h4v2h-4z"/>
+<path fill="#ff937a" d="M30 39h5v3h-5zm27 0h5v3h-5z"/>
+<path fill="none" stroke="#352036" stroke-width="1.3" stroke-linecap="round" d="M42 42q2 3 4-1 2 4 4 1"/>
+<path fill="#ffeab7" d="M21 62h13v2H21zm43 3h9v2h-9z"/>
+</g>
+</defs>
+<use href="#lm-courier" transform="translate(5 9) scale(1.84)"/>
+<path d="M198 99h40m-13-13 13 13-13 13" stroke="#89f3bf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<use href="#lm-courier" transform="translate(253 42) scale(1.17)"/>
+<g font-size="22" font-family="Consolas,monospace" text-anchor="middle" font-weight="bold"><text x="93" y="217" fill="#fff7de">1.19 MB</text><text x="309" y="217" fill="#89f3bf">489.1 KB</text></g>
+</svg>
+<figcaption>《月夜速递》实测 · 两份 GIF 都有 46 帧</figcaption>
+</figure>
+</section>
 <section class="foldlet" aria-labelledby="foldlet">
 <div>
 <div class="meta"><span class="code">NO. 007</span><a href="https://github.com/jinjp375662293-sys/deskbits/tree/main/tools/007-foldlet" aria-label="查看第 007 期折一册的源码和测试">源码和测试 ↗</a></div>

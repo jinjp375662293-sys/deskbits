@@ -6,6 +6,7 @@
 
 | 编号 | 工具与源码 | 能做什么 | 试用 |
 | --- | --- | --- | --- |
+| 008 | [回环动图](tools/008-loopmint/) | 截取视频片段做循环 GIF，按体积目标尝试缩小画面，预览实际文件再下载 | [试做《月夜速递》](https://jinjp375662293-sys.github.io/deskbits/tools/008-loopmint/#sample) |
 | 007 | [折一册](tools/007-foldlet/) | 用照片或文字制作八页口袋书，自动生成一张 A4 印刷稿或八页阅读版 PDF | [试做《星星邮局》](https://jinjp375662293-sys.github.io/deskbits/tools/007-foldlet/#sample) |
 | 006 | [晴屿修图](tools/006-daybay/) | 分区调整明暗，校正偏色，复用调色配方，裁剪后导出 JPEG、PNG 或 WebP | [试修灯塔照片](https://jinjp375662293-sys.github.io/deskbits/tools/006-daybay/#sample) |
 | 005 | [拼豆图纸](tools/005-bead-grid/) | 将图片转成拼豆网格，逐格补色或擦除，导出带颜色编号与用量的 PNG | [试拼抱鱼橘猫](https://jinjp375662293-sys.github.io/deskbits/tools/005-bead-grid/#sample) |
@@ -16,6 +17,7 @@
 
 ## 试试示例
 
+- **回环动图**　截取《月夜速递》的前 2 秒，选 1:1 和「往返」，保持每秒 12 帧。先生成一次，再把体积目标设为 500 KB 重做。比较两次输出的尺寸与大小。转折处不重复首尾帧，两份动图都是 46 帧、3.83 秒。[看成品 GIF](tools/008-loopmint/moonlight.gif)
 - **折一册**　点「试做《星星邮局》」，在拼版下排点左起第二格，把第 7 页的「小猫」改成「小橘」。选「怎么折」看剪口。上排倒着印，只剪开水平中线的中间两格。印刷稿是一张 A4，阅读版是正立的八页。
 - **晴屿修图**　点「试修灯塔照片」，拖动分割线，看看渐变如何压暗天空、圆形如何提亮礁石。点「对比」退出分屏，两个局部调整都能撤销。选 4:5 裁剪，把选框向右拖以保留灯塔，点「应用」后导出 819 × 1024 的竖图。想从原图练习，选「打开工具」或「离线下载」。
 - **拼豆图纸**　抱鱼橘猫的网格有 24 × 24 格，其中 134 格透明留空，实际用 6 色共 442 颗。试着擦掉一格橘色，看看 C 色从 122 颗变为 121 颗。A 到 F 是图纸内的颜色编号，备料时请对照实物选色。
@@ -26,13 +28,15 @@
 
 ## 离线使用
 
-在[工具集](https://jinjp375662293-sys.github.io/deskbits/)中选「离线下载」，或在上表中点击工具名称，打开对应的 `index.html`，点 **Download raw file** 下载。双击保存的 HTML 即可使用。无需账号，无需安装依赖。图片、日程、字幕和名单都在当前浏览器内处理。
+在[工具集](https://jinjp375662293-sys.github.io/deskbits/)中选「离线下载」，或在上表中点击工具名称，打开对应的 `index.html`，点 **Download raw file** 下载。双击保存的 HTML 即可使用。无需账号，无需安装依赖。视频、图片、日程、字幕和名单都在当前浏览器内处理。
 
 ## 本地验证
 
 在仓库根目录用 Node.js 22 或更新版本执行以下命令。核心测试仅用 Node.js 标准库。
 
 ```sh
+node tools/008-loopmint/test-timing.cjs
+node tools/008-loopmint/test-gif.cjs
 node --test "tools/007-foldlet/*.test.cjs"
 node --test "tools/006-daybay/*.test.cjs"
 node tools/005-bead-grid/test.cjs
