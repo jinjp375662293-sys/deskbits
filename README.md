@@ -6,24 +6,28 @@
 
 | 编号 | 工具与源码 | 能做什么 | 试用 |
 | --- | --- | --- | --- |
+| 003 | [截图拼长图](tools/003-longshot/) | 排列截图，逐张裁去顶部重复内容，调整宽度后导出 PNG | [试拼散步游记](https://jinjp375662293-sys.github.io/deskbits/tools/003-longshot/#sample) |
 | 002 | [字幕对时](tools/002-subtitle-sync/) | 导入或粘贴 SRT，统一提前或延后，也能用两点校正逐渐增大的偏差，预览后另存字幕 | [试试两点校时](https://jinjp375662293-sys.github.io/deskbits/tools/002-subtitle-sync/#sample) |
 | 001 | [名单找差异](tools/001-list-diff/) | 比对两列文本，区分仅一边有、共同和重复的编号，保留前导零 | [打开虚构报名表示例](https://jinjp375662293-sys.github.io/deskbits/tools/001-list-diff/#sample) |
 
-## 为什么只平移字幕还会错位？
+## 试试示例
 
-在第 002 期的虚构示例中，第一句要从 10 秒调到 11.2 秒，最后一句要从 110 秒调到 113.2 秒。如果整段统一延后 1.2 秒，最后一句仍会早 2 秒出现。用首尾两句校时后，中间原本在 60 秒的字幕会调到 62.2 秒。若影片有删剪或跳段，请分段核对。
+- **截图拼长图**　把三张 720 × 460 的虚构游记截图按灯塔、书店、日落排序。保留第一张，第二、三张各从顶部裁掉 80 像素。拼图高度从 1380 缩至 1220 像素，导出的 PNG 只保留一个导航栏。
+- **字幕对时**　第一句从 10 秒调至 11.2 秒，最后一句从 110 秒调至 113.2 秒。统一延后 1.2 秒会让末句早出现 2 秒。用首尾两句校时后，中间 60 秒的字幕会调到 62.2 秒。若影片有删剪，请分段核对。
+- **名单找差异**　读书会报名表有 9 行，签到表有 8 行，各有 1 行重复。去重后，5 个编号同时出现，3 个仅在报名表里，2 个仅在签到表里。
 
 ## 离线使用
 
-在[工具集](https://jinjp375662293-sys.github.io/deskbits/)中选「离线下载」，或在上表中点击工具名称，打开对应的 `index.html`，点 **Download raw file** 下载。双击保存的 HTML 即可使用。无需账号，无需安装依赖。字幕和名单都在当前浏览器内处理。
+在[工具集](https://jinjp375662293-sys.github.io/deskbits/)中选「离线下载」，或在上表中点击工具名称，打开对应的 `index.html`，点 **Download raw file** 下载。双击保存的 HTML 即可使用。无需账号，无需安装依赖。截图、字幕和名单都在当前浏览器内处理。
 
 ## 本地验证
 
 在仓库根目录用 Node.js 22 或更新版本执行以下命令。核心测试仅用 Node.js 标准库。
 
 ```sh
+node tools/003-longshot/test.cjs
 node tools/002-subtitle-sync/test.cjs
 node tools/001-list-diff/test.cjs
 ```
 
-各期的 README 说明了界面测试所需环境、示例输出和使用限制。欢迎在 [Issues](https://github.com/jinjp375662293-sys/deskbits/issues) 提供脱敏的复现步骤，请勿上传真实名单或未获授权的字幕。
+各期的 README 说明了界面测试所需环境、示例输出和使用限制。欢迎在 [Issues](https://github.com/jinjp375662293-sys/deskbits/issues) 提供脱敏的复现步骤，请勿上传含隐私的截图、真实名单或未获授权的字幕。
