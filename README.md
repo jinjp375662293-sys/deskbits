@@ -6,6 +6,7 @@
 
 | 编号 | 工具与源码 | 能做什么 | 试用 |
 | --- | --- | --- | --- |
+| 009 | [格谜社](tools/009-dotclue/) | 手绘数织题，检查唯一解，分享可玩网页或打印题卡 | [玩一局双生星](https://jinjp375662293-sys.github.io/deskbits/tools/009-dotclue/#p=Fgnlj4znlJ_mmJ8wMDdmNjkBwYXgQnAhuAABAORp) |
 | 008 | [回环动图](tools/008-loopmint/) | 截取视频片段做循环 GIF，按体积目标尝试缩小画面，预览实际文件再下载 | [试做《月夜速递》](https://jinjp375662293-sys.github.io/deskbits/tools/008-loopmint/#sample) |
 | 007 | [折一册](tools/007-foldlet/) | 用照片或文字制作八页口袋书，自动生成一张 A4 印刷稿或八页阅读版 PDF | [试做《星星邮局》](https://jinjp375662293-sys.github.io/deskbits/tools/007-foldlet/#sample) |
 | 006 | [晴屿修图](tools/006-daybay/) | 分区调整明暗，校正偏色，复用调色配方，裁剪后导出 JPEG、PNG 或 WebP | [试修灯塔照片](https://jinjp375662293-sys.github.io/deskbits/tools/006-daybay/#sample) |
@@ -17,6 +18,7 @@
 
 ## 试试示例
 
+- **格谜社**　在「灵感图案」中选双生星，点「对比两种解」。锁住第 1 行第 2 列以后，数字不变，答案只剩一种。点「开始试玩」从 1 / 10 开始，也可以下载[双生星题面](tools/009-dotclue/worksheet.png)在纸上玩。
 - **回环动图**　截取《月夜速递》的前 2 秒，选 1:1 和「往返」，保持每秒 12 帧。先生成一次，再把体积目标设为 500 KB 重做。比较两次输出的尺寸与大小。转折处不重复首尾帧，两份动图都是 46 帧、3.83 秒。[看成品 GIF](tools/008-loopmint/moonlight.gif)
 - **折一册**　点「试做《星星邮局》」，在拼版下排点左起第二格，把第 7 页的「小猫」改成「小橘」。选「怎么折」看剪口。上排倒着印，只剪开水平中线的中间两格。印刷稿是一张 A4，阅读版是正立的八页。
 - **晴屿修图**　点「试修灯塔照片」，拖动分割线，看看渐变如何压暗天空、圆形如何提亮礁石。点「对比」退出分屏，两个局部调整都能撤销。选 4:5 裁剪，把选框向右拖以保留灯塔，点「应用」后导出 819 × 1024 的竖图。想从原图练习，选「打开工具」或「离线下载」。
@@ -35,6 +37,7 @@
 在仓库根目录用 Node.js 22 或更新版本执行以下命令。核心测试仅用 Node.js 标准库。
 
 ```sh
+node --test tools/009-dotclue/test-engine.cjs tools/009-dotclue/test-share.cjs
 node tools/008-loopmint/test-timing.cjs
 node tools/008-loopmint/test-gif.cjs
 node --test "tools/007-foldlet/*.test.cjs"
