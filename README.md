@@ -6,6 +6,7 @@
 
 | 编号 | 工具与源码 | 能做什么 | 试用 |
 | --- | --- | --- | --- |
+| 010 | [蓝刻](tools/010-bluehour/) | 给照片调出蓝调夜色，保留暖色灯火，左右对比后按原尺寸导出 | [试修江南灯火](https://jinjp375662293-sys.github.io/deskbits/tools/010-bluehour/) |
 | 009 | [格谜社](tools/009-dotclue/) | 手绘数织题，检查唯一解，分享可玩网页或打印题卡 | [玩一局双生星](https://jinjp375662293-sys.github.io/deskbits/tools/009-dotclue/#p=Fgnlj4znlJ_mmJ8wMDdmNjkBwYXgQnAhuAABAORp) |
 | 008 | [回环动图](tools/008-loopmint/) | 截取视频片段做循环 GIF，按体积目标尝试缩小画面，预览实际文件再下载 | [试做《月夜速递》](https://jinjp375662293-sys.github.io/deskbits/tools/008-loopmint/#sample) |
 | 007 | [折一册](tools/007-foldlet/) | 用照片或文字制作八页口袋书，自动生成一张 A4 印刷稿或八页阅读版 PDF | [试做《星星邮局》](https://jinjp375662293-sys.github.io/deskbits/tools/007-foldlet/#sample) |
@@ -18,6 +19,7 @@
 
 ## 试试示例
 
+- **蓝刻**　打开「江南灯火」样片，保持「暮蓝」预设。把「暖灯保护」从 90 拉到 0，再调回 90，观察右岸窗灯和水中倒影的颜色。点「查看保护范围」，琥珀色越亮，保留的暖色越多。
 - **格谜社**　在「灵感图案」中选双生星，点「对比两种解」。锁住第 1 行第 2 列以后，数字不变，答案只剩一种。点「开始试玩」从 1 / 10 开始，也可以下载[双生星题面](tools/009-dotclue/worksheet.png)在纸上玩。
 - **回环动图**　截取《月夜速递》的前 2 秒，选 1:1 和「往返」，保持每秒 12 帧。先生成一次，再把体积目标设为 500 KB 重做。比较两次输出的尺寸与大小。转折处不重复首尾帧，两份动图都是 46 帧、3.83 秒。[看成品 GIF](tools/008-loopmint/moonlight.gif)
 - **折一册**　点「试做《星星邮局》」，在拼版下排点左起第二格，把第 7 页的「小猫」改成「小橘」。选「怎么折」看剪口。上排倒着印，只剪开水平中线的中间两格。印刷稿是一张 A4，阅读版是正立的八页。
@@ -37,6 +39,7 @@
 在仓库根目录用 Node.js 22 或更新版本执行以下命令。核心测试仅用 Node.js 标准库。
 
 ```sh
+node --test tools/010-bluehour/test-filter.cjs
 node --test tools/009-dotclue/test-engine.cjs tools/009-dotclue/test-share.cjs
 node tools/008-loopmint/test-timing.cjs
 node tools/008-loopmint/test-gif.cjs
